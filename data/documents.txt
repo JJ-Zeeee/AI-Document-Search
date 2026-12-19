@@ -1,0 +1,124 @@
+TITLE: Neural Networks Explained
+TOPIC: AI
+CONTENT: A neural network is a machine learning model inspired by the human brain. It is built from layers of small units called neurons. Each neuron takes numbers as input, multiplies them by weights, and passes the result to the next layer. During training, the network compares its output with the correct answer and measures the error. An algorithm called backpropagation then helps adjust the weights to reduce that error. After seeing enough training data, the network can recognise patterns such as faces, speech and handwriting. Networks with many layers are called deep networks and need powerful computers to train.
+END
+
+TITLE: The Solar System
+TOPIC: Space
+CONTENT: The solar system is made of the Sun and everything that moves around it. Eight planets orbit the Sun. Mercury, Venus, Earth and Mars are small rocky planets, while Jupiter, Saturn, Uranus and Neptune are giant planets made mostly of gas and ice. Gravity from the Sun keeps every planet in its orbit. Many planets also have moons, and Jupiter and Saturn have dozens of them. Between Mars and Jupiter lies a belt of rocky asteroids. Scientists study the planets with telescopes and spacecraft to learn how the solar system formed about 4.6 billion years ago.
+END
+
+TITLE: How Vaccines Work
+TOPIC: Health
+CONTENT: A vaccine teaches the immune system to fight a disease before the real infection arrives. It contains a weak, dead or partial form of a virus or bacteria, or instructions for making a harmless piece of it. The body reacts by producing antibodies and memory cells. If the real virus enters the body later, the immune system remembers it and responds quickly. Vaccines have removed smallpox from the world and greatly reduced polio and measles. When most people in a community are vaccinated, the disease cannot spread easily, which protects babies and patients who cannot receive the vaccine.
+END
+
+TITLE: Introduction to C++
+TOPIC: Programming
+CONTENT: C++ is a fast programming language created by Bjarne Stroustrup as an extension of C. It supports object oriented programming with classes, objects, inheritance and polymorphism. A C++ program is translated by a compiler into machine code, so it runs very quickly. The programmer can control memory directly with pointers, using new to allocate memory and delete to release it. Forgetting to release memory causes a memory leak. C++ is used to write games, operating systems, browsers and other software where speed is important. Many students learn data structures in C++ because pointers show how memory really works.
+END
+
+TITLE: Cricket World Cup History
+TOPIC: Sports
+CONTENT: The first men's Cricket World Cup was played in England in 1975 and won by the West Indies. The tournament is normally held every four years and teams play one day matches. Pakistan won the World Cup in 1992 under captain Imran Khan, beating England in the final at Melbourne. Australia is the most successful team in the history of the tournament. Each team has eleven players, including batters, bowlers and a wicket keeper. The shorter Twenty20 format got its own World Cup in 2007, and Pakistan won that trophy in 2009. Millions of fans watch every match.
+END
+
+TITLE: Machine Learning Basics
+TOPIC: AI
+CONTENT: Machine learning is a part of artificial intelligence in which a computer learns patterns from data instead of following fixed rules. In supervised learning, the training data contains the correct answers, and the model learns to predict them. In unsupervised learning, the model finds groups in data that has no answers. In reinforcement learning, a program learns by receiving rewards. A good model must also work on new data, not only on the training data. Machine learning is used in spam filters, recommendation systems, medical diagnosis and fraud detection. The quality of the data is often as important as the algorithm.
+END
+
+TITLE: Black Holes
+TOPIC: Space
+CONTENT: A black hole is a region of space where gravity is so strong that nothing can escape, not even light. Many black holes form when a massive star runs out of fuel and collapses. The boundary around a black hole is called the event horizon. Black holes cannot be seen directly, so astronomers look for their effect on nearby stars and gas. Almost every large galaxy has a supermassive black hole at its centre, including our own galaxy, the Milky Way. In 2019 scientists published the first image of a black hole, taken with a network of telescopes around the Earth.
+END
+
+TITLE: Healthy Eating Guide
+TOPIC: Health
+CONTENT: A healthy diet gives the body energy and protects it from disease. Fruit, vegetables, whole grains, beans and nuts provide vitamins, minerals and fibre. Protein from fish, eggs, meat or lentils helps the body build and repair muscles. Too much sugar, salt and fried food increases the risk of heart disease, diabetes and high blood pressure. Drinking enough water is also important for the brain and the muscles. Doctors recommend eating different types of food in sensible portions. A balanced diet works best together with regular exercise and good sleep.
+END
+
+TITLE: Sorting Algorithms
+TOPIC: Programming
+CONTENT: A sorting algorithm arranges the elements of an array in order. Bubble sort compares two neighbours and swaps them, which is simple but slow. Insertion sort works well when the array is almost sorted. Merge sort divides the array into halves, sorts them and merges the parts, so its time complexity is always n log n. Quick sort chooses a pivot and places smaller elements on one side and larger elements on the other. Heap sort uses a heap data structure to remove the largest element again and again. Programmers choose an algorithm by looking at speed, memory and the size of the data.
+END
+
+TITLE: Football Rules and Positions
+TOPIC: Sports
+CONTENT: Football is the most popular sport in the world. Two teams of eleven players try to score by putting the ball into the goal of the other team. A match has two halves of forty five minutes. The goalkeeper is the only player who may handle the ball during play, and only inside the penalty area. Defenders stop attacks, midfielders control the ball and pass it, and forwards score goals. A player who breaks the rules can receive a yellow card or a red card. The World Cup is held every four years and is watched by billions of fans.
+END
+
+TITLE: Computer Vision
+TOPIC: AI
+CONTENT: Computer vision is a field of artificial intelligence that helps computers understand images and video. An image is stored as a grid of numbers called pixels. A convolutional neural network scans the pixels to find edges, shapes and finally complete objects. The model often needs thousands of labelled images as training data. Computer vision is used for face recognition on phones, reading medical scans, checking products in factories and guiding self driving cars. Bad light, strange angles and hidden objects can still confuse a model, so engineers test it carefully before using it.
+END
+
+TITLE: Mars Exploration
+TOPIC: Space
+CONTENT: Mars is the planet that scientists have explored the most after Earth. It is a cold rocky planet with a thin atmosphere and a red surface caused by iron oxide. Several spacecraft orbit Mars and send images back to Earth. Rovers such as Curiosity and Perseverance have studied rocks on the surface and searched for signs of ancient life. Evidence shows that water once flowed on the planet. Sending humans to Mars is difficult because the journey takes many months and astronauts need food, oxygen and protection from radiation. For now, robots explore the planet for us.
+END
+
+TITLE: Why Sleep Matters
+TOPIC: Health
+CONTENT: Sleep is as important for health as food and exercise. While we sleep, the brain stores memories and the body repairs muscles. Most adults need seven to nine hours of sleep every night, and teenagers need more. Poor sleep reduces attention, slows learning and weakens the immune system. Over many years it also increases the risk of heart disease, diabetes and high blood pressure. Students who sleep well before an exam usually remember more. Doctors recommend a fixed bedtime, a dark quiet room, and no phone or coffee late in the evening.
+END
+
+TITLE: Understanding Data Structures
+TOPIC: Programming
+CONTENT: A data structure is a way of organising data in memory so that a program can use it efficiently. Arrays, linked lists, stacks and queues are linear data structures. Trees and graphs are non linear because one element can connect to many others. A hash table finds an element in constant time on average, while a balanced binary search tree needs log n time. A heap quickly returns the largest element. Choosing the right data structure can make an algorithm thousands of times faster. Programmers compare them using time complexity and memory.
+END
+
+TITLE: Training for a Marathon
+TOPIC: Sports
+CONTENT: A marathon is a running race of 42.195 kilometres. Runners need several months of training before the race. They slowly increase the distance so that the heart, lungs and muscles become stronger. Rest days are part of the training because muscles repair themselves during rest and sleep. A runner should eat enough carbohydrates for energy and drink water during the race. Suitable running shoes make the training more comfortable. Many runners start too fast and become tired in the second half of the race, so experienced runners keep a steady speed.
+END
+
+TITLE: Natural Language Processing
+TOPIC: AI
+CONTENT: Natural language processing, or NLP, is a field of artificial intelligence that helps computers understand human language. A simple first step is to split text into words and remove very common words. The computer can then count words, compare documents and find their topic. Modern language models are neural networks trained on huge amounts of text data. NLP is used in search engines, translation, chatbots, spam filters and voice assistants. Human language is difficult for a computer because one word can have many meanings and people use jokes, slang and spelling mistakes.
+END
+
+TITLE: The Life of a Star
+TOPIC: Space
+CONTENT: A star is born when gravity pulls a cloud of gas and dust together. When the centre becomes hot enough, hydrogen changes into helium and releases light and energy. This process is called nuclear fusion. Our Sun is a star that is about halfway through its life. When a star like the Sun runs out of hydrogen fuel in its centre, it grows into a red giant and finally becomes a small white dwarf. A massive star can end in a huge explosion called a supernova. The explosion can leave behind a neutron star or a black hole. Astronomers study stars with telescopes.
+END
+
+TITLE: Managing Stress
+TOPIC: Health
+CONTENT: Stress is the reaction of the body to pressure or danger. A small amount of stress can help a student focus before an exam, but stress that continues for months is bad for health. It can cause headaches, poor sleep, anger and high blood pressure. Regular exercise, deep breathing and enough sleep reduce stress. Talking to friends, family or a doctor also helps. Dividing a large task into small steps and making a plan gives the brain a feeling of control. People should ask for help early instead of waiting until the problem becomes serious.
+END
+
+TITLE: Web Development Overview
+TOPIC: Programming
+CONTENT: Web development means building websites and web applications. The front end is the part that users see in the browser, and it is written with HTML, CSS and JavaScript. The back end runs on a server, handles requests and stores data in a database. The browser sends a request over the internet and the server returns a response. A full stack programmer works on both sides. Security is important because attackers try to steal passwords and data. Programmers use version control tools such as Git to save their code and work in teams.
+END
+
+TITLE: Olympic Games
+TOPIC: Sports
+CONTENT: The Olympic Games bring together athletes from around two hundred countries. The ancient games were held in Olympia in Greece, and the modern games began in Athens in 1896. The Summer Games and the Winter Games are each normally held every four years. Athletes compete in sports such as running, swimming, gymnastics, hockey and football. The winner receives a gold medal, and the next two athletes receive silver and bronze. Pakistan has won Olympic gold medals in hockey, and Arshad Nadeem won gold in the javelin throw at Paris in 2024. Most athletes need many years of training.
+END
+
+TITLE: Recommendation Systems
+TOPIC: AI
+CONTENT: A recommendation system suggests items that a user may like, such as movies, songs, products or documents. Content based systems compare the items themselves and suggest items that are similar to the ones the user opened. Collaborative systems compare users and suggest items that similar users enjoyed. The connections between items can be stored in a graph, where a strong edge means two items are very similar. Machine learning models improve the suggestions by learning from user data. A new user with no data is a problem called cold start. Online shops and video websites use recommendation systems.
+END
+
+TITLE: Space Telescopes
+TOPIC: Space
+CONTENT: A space telescope observes the universe from outside the atmosphere of the Earth. Air bends and blocks light, so telescopes in space can take clearer images. The Hubble Space Telescope was launched in 1990 and has photographed distant galaxies, stars and clouds of gas. The James Webb Space Telescope was launched in 2021 and observes mainly infrared light, which can pass through dust. Astronomers use it to study early galaxies and the atmospheres of planets around other stars. Telescopes cannot visit these places, but the light they collect shows what distant objects are made of.
+END
+
+TITLE: Heart Health and Exercise
+TOPIC: Health
+CONTENT: The heart is a muscle that pumps blood through the body. Regular exercise makes the heart stronger and can lower blood pressure. Adults are advised to do at least 150 minutes of moderate exercise every week, such as fast walking, cycling or swimming. Smoking, stress and food with too much salt and unhealthy fat increase the risk of heart disease. Warning signs of a heart attack include chest pain, difficulty breathing and pain in the arm. A person with these signs needs emergency help immediately. A balanced diet, good sleep and regular exercise protect the heart for many years.
+END
+
+TITLE: Graph Algorithms
+TOPIC: Programming
+CONTENT: A graph is a data structure made of vertices and edges. It can represent roads between cities, friends in a social network or links between web pages. Breadth first search uses a queue and visits the graph level by level, so it finds the shortest path when edges have no weights. Depth first search uses a stack or recursion and goes as deep as possible. The Dijkstra algorithm finds the shortest path when edges have no negative weights. A graph can be stored in memory as an adjacency matrix or as an adjacency list made of linked lists.
+END
+
+TITLE: Tennis for Beginners
+TOPIC: Sports
+CONTENT: Tennis is played by two players, or by two teams of two players in doubles. Players use a racket to hit a ball over a net. A point is won when the other player cannot return the ball inside the lines. Points are counted as fifteen, thirty and forty, and a player normally needs six games to take a set. A match is usually the best of three or five sets. The four biggest tournaments are the Australian Open, the French Open, Wimbledon and the US Open. Beginners should learn the correct grip, the serve and how to move their feet quickly.
+END

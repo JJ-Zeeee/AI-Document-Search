@@ -1,0 +1,8 @@
+# Visual Studio and build files
+.vs/
+x64/
+*.user
+
+# Temporary files
+*.test
+~$*
