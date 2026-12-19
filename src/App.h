@@ -45,6 +45,8 @@ public:
 class App {
 private:
     sf::RenderWindow window;
+    float scale;                // 1 = normal size, 2 = everything twice as big
+    sf::Vector2f viewCorner;    // top left corner of the visible area
     sf::Font font;
     sf::Font boldFont;
     Theme theme;
@@ -112,6 +114,7 @@ private:
 
     // Events
     bool handleEvents();
+    void resize(float newWidth, float newHeight);
     void typeCharacter(sf::Uint32 c);
     void pasteText();
     void scroll(int amount);
@@ -121,6 +124,7 @@ private:
     void chooseTitle(int docId);
     void runSearch();
     void openDocument(int docId);
+    void wrapDocument();
     void goBack();
     void saveNewDocument();
     void deleteOpenDocument();
@@ -166,6 +170,7 @@ private:
     bool isClicked(sf::FloatRect r);
 
     // Text measuring
+    float letterWidth(char letter, int size, bool bold = false);
     float textWidth(const string& text, int size, bool bold = false);
     string fitText(const string& text, int size, float width, bool bold = false);
     int wrapText(const string& text, int size, float width, string result[], int maxLines);

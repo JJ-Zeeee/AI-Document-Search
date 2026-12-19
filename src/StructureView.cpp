@@ -343,7 +343,7 @@ void App::drawTreeTab() {
             for (int c = 0; c < (int)doc.title.length() && used <= w - 8; c++) {
                 if (doc.title[c] == ' ')
                     cut = c;
-                used += font.getGlyph((unsigned char)doc.title[c], 12, false).advance;
+                used += letterWidth(doc.title[c], 12);
             }
             if (cut == 0 || used <= w - 8)
                 drawCentered(fitText(doc.title, 12, w - 6), r.left + w / 2, r.top + 11, 12, textColor);

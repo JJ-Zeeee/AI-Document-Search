@@ -16,6 +16,7 @@ App::App()
     screen = HOME;
     previousScreen = HOME;
     running = true;
+    scale = 1;
     clicked = false;
     activeBox = &searchBox;
     titleCount = 0;
@@ -63,7 +64,7 @@ bool App::start(const string& path) {
 
 void App::run() {
     window.create(sf::VideoMode(WIDTH, HEIGHT), "AI-Powered Document Search and Recommendation System",
-                  sf::Style::Titlebar | sf::Style::Close,
+                  sf::Style::Titlebar | sf::Style::Resize | sf::Style::Close,
                   sf::ContextSettings(0, 0, 4));        // 4 = smooth edges for circles and lines
     window.setFramerateLimit(60);
 
@@ -99,10 +100,12 @@ bool App::handleEvents() {
         anyEvent = true;
         if (event.type == sf::Event::Closed)
             running = false;
+        else if (event.type == sf::Event::Resized)
+            resize((float)event.size.width, (float)event.size.height);
         else if (event.type == sf::Event::MouseMoved)
-            mouse = sf::Vector2f((float)event.mouseMove.x, (float)event.mouseMove.y);
+            mouse = window.mapPixelToCoords(sf::Vector2i(event.mouseMove.x, event.mouseMove.y));
         else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
-            mouse = sf::Vector2f((float)event.mouseButton.x, (float)event.mouseButton.y);
+            mouse = window.mapPixelToCoords(sf::Vector2i(event.mouseButton.x, event.mouseButton.y));
             clicked = true;
             activeBox = NULL;       // a text box under the mouse will activate itself
         }
@@ -114,6 +117,21 @@ bool App::handleEvents() {
             pasteText();
     }
     return anyEvent;
+}
+
+// The layout is always 1180 x 680. In a bigger window everything is drawn bigger,
+// and if the window has another shape, the layout stays in the middle.
+void App::resize(float newWidth, float newHeight) {
+    if (newWidth < 1 || newHeight < 1)
+        return;
+    scale = newWidth / WIDTH;
+    if (newHeight / HEIGHT < scale)
+        scale = newHeight / HEIGHT;
+
+    sf::Vector2f visible(newWidth / scale, newHeight / scale);
+    viewCorner = sf::Vector2f((WIDTH - visible.x) / 2, (HEIGHT - visible.y) / 2);
+    window.setView(sf::View(sf::FloatRect(viewCorner, visible)));
+    wrapDocument();         // letters have a slightly different width in another size
 }
 
 void App::typeCharacter(sf::Uint32 c) {
@@ -236,9 +254,17 @@ void App::openDocument(int docId) {
     screen = DOCUMENT;
     confirmDelete = false;
     lineScroll = 0;
-    lineCount = wrapText(engine.getDocument(docId).content, 17, MAIN_W - RIGHT_W - 62, lines, MAX_LINES);
+    wrapDocument();
     similarCount = engine.recommend(docId, similar, 5);
     status = "Opened \"" + engine.getDocument(docId).title + "\".";
+}
+
+// Cuts the open document into lines
+void App::wrapDocument() {
+    if (!engine.exists(openId))
+        return;
+    lineCount = wrapText(engine.getDocument(openId).content, 17, MAIN_W - RIGHT_W - 62, lines, MAX_LINES);
+    lineScroll = limitScroll(lineScroll, lineCount, ROWS_LINES);
 }
 
 void App::goBack() {
@@ -300,24 +326,31 @@ void App::reload() {
 
 // ---------- Text measuring ----------
 
-float App::textWidth(const string& text, int size, bool bold) {
+// Letters are measured in the size in which they are really drawn
+float App::letterWidth(char letter, int size, bool bold) {
+    int realSize = (int)(size * scale + 0.5f);
+    if (realSize < 1)
+        realSize = 1;
     sf::Font& f = bold ? boldFont : font;
+    return f.getGlyph((unsigned char)letter, realSize, false).advance * size / realSize;
+}
+
+float App::textWidth(const string& text, int size, bool bold) {
     float width = 0;
     for (int i = 0; i < (int)text.length(); i++)
-        width += f.getGlyph((unsigned char)text[i], size, false).advance;
+        width += letterWidth(text[i], size, bold);
     return width;
 }
 
 // Cuts the text and adds "..." if it is wider than the space.
 // It goes forward and stops when the space is full, so a long text is not slow.
 string App::fitText(const string& text, int size, float width, bool bold) {
-    sf::Font& f = bold ? boldFont : font;
     float dots = textWidth("...", size, bold);
     float used = 0;
     int fits = 0;       // how many letters fit together with the dots
 
     for (int i = 0; i < (int)text.length(); i++) {
-        used += f.getGlyph((unsigned char)text[i], size, false).advance;
+        used += letterWidth(text[i], size, bold);
         if (used > width)
             return text.substr(0, fits) + "...";
         if (used + dots <= width)
@@ -338,11 +371,11 @@ int App::wrapText(const string& text, int size, float width, string result[], in
         string word;                            // next word, including the space after it
         float wordWidth = 0;
         while (i < length && text[i] != ' ' && wordWidth < width - 20) {
-            wordWidth += font.getGlyph((unsigned char)text[i], size, false).advance;
+            wordWidth += letterWidth(text[i], size);
             word += text[i++];
         }
         while (i < length && text[i] == ' ') {
-            wordWidth += font.getGlyph(' ', size, false).advance;
+            wordWidth += letterWidth(' ', size);
             word += text[i++];
         }
 
@@ -438,8 +471,17 @@ void App::drawArrow(float x1, float x2, float y, sf::Color color) {
 }
 
 void App::drawText(const string& text, float x, float y, int size, sf::Color color, bool bold) {
-    sf::Text t(text, bold ? boldFont : font, size);
-    t.setPosition((float)(int)x, (float)(int)y);    // whole pixels keep the text sharp
+    // In a bigger window real bigger letters are used, because stretched letters look blurry
+    int realSize = (int)(size * scale + 0.5f);
+    if (realSize < 1)
+        realSize = 1;
+    sf::Text t(text, bold ? boldFont : font, realSize);
+    t.setScale((float)size / realSize, (float)size / realSize);
+
+    // Whole pixels keep the text sharp
+    float pixelX = floor((x - viewCorner.x) * scale + 0.01f);
+    float pixelY = floor((y - viewCorner.y) * scale + 0.01f);
+    t.setPosition(viewCorner.x + pixelX / scale, viewCorner.y + pixelY / scale);
     t.setFillColor(color);
     window.draw(t);
 }
@@ -537,7 +579,8 @@ void App::draw() {
 }
 
 void App::drawHeader() {
-    drawRect(sf::FloatRect(0, 0, (float)WIDTH, HEADER_H), theme.header, theme.header);
+    // Goes up to the edge of the window, also when the window is wider than the layout
+    drawRect(sf::FloatRect(viewCorner.x, viewCorner.y, WIDTH - 2 * viewCorner.x, HEADER_H - viewCorner.y), theme.header, theme.header);
     drawText("DocSearch AI", 20, 13, 23, WHITE, true);
     drawText("Search and recommendation system", 20, 43, 13, sf::Color(170, 185, 215));
     if (isClicked(sf::FloatRect(0, 0, 280, HEADER_H)))
@@ -782,6 +825,6 @@ void App::drawAddForm() {
 
 void App::drawStatus() {
     float y = HEIGHT - STATUS_H;
-    drawRect(sf::FloatRect(0, y, (float)WIDTH, STATUS_H), theme.statusBar, theme.statusBar);
+    drawRect(sf::FloatRect(viewCorner.x, y, WIDTH - 2 * viewCorner.x, STATUS_H - viewCorner.y), theme.statusBar, theme.statusBar);
     drawText(fitText(status, 14, WIDTH - 40), 16, y + 5, 14, theme.text);
 }

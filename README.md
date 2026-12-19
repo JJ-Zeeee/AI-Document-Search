@@ -17,7 +17,7 @@ CS-216 Data Structures, Air University, Fall 2026
   - the max heap, where the best result can be taken out one by one
   - the hash table, with all 1009 slots, collisions and linked lists
 - Speed test: the hash table against reading every document
-- Light and dark mode
+- Light and dark mode, and a window that can be resized or maximized
 - A-Z list of titles, with suggestions while typing
 - Add and delete documents inside the app, saved to a file
 - Reload button for documents edited outside the app
