@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="DSA_project/DSA_project.vcxproj" />
+  <Project Path="DSA_project/DSA_project.vcxproj" Id="dc11b2d3-48dc-4458-a1b7-133ad0e0b873" />
 </Solution>

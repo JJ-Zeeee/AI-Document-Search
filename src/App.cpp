@@ -75,19 +75,32 @@ void App::run() {
                   sf::Style::Titlebar | sf::Style::Close);
     window.setFramerateLimit(60);
 
+    // Draw only when something happened, so the program does not work for nothing.
+    // Two frames are drawn because a click can change the screen while drawing.
+    int framesToDraw = 2;
     while (running) {
         clicked = false;
-        handleEvents();
-        draw();
+        if (handleEvents())
+            framesToDraw = 2;
+
+        if (framesToDraw > 0) {
+            draw();
+            framesToDraw--;
+        }
+        else
+            sf::sleep(sf::milliseconds(5));
     }
     window.close();
 }
 
 // ---------- Events ----------
 
-void App::handleEvents() {
+// Returns true if there was any event
+bool App::handleEvents() {
+    bool anyEvent = false;
     sf::Event event;
     while (!clicked && window.pollEvent(event)) {       // one click per frame
+        anyEvent = true;
         if (event.type == sf::Event::Closed)
             running = false;
         else if (event.type == sf::Event::MouseMoved)
@@ -104,6 +117,7 @@ void App::handleEvents() {
         else if (event.type == sf::Event::KeyPressed && event.key.control && event.key.code == sf::Keyboard::V)
             pasteText();
     }
+    return anyEvent;
 }
 
 void App::typeCharacter(sf::Uint32 c) {
@@ -271,14 +285,22 @@ float App::textWidth(const string& text, int size, bool bold) {
     return width;
 }
 
-// Cuts the text and adds "..." if it is wider than the space
+// Cuts the text and adds "..." if it is wider than the space.
+// It goes forward and stops when the space is full, so a long text is not slow.
 string App::fitText(const string& text, int size, float width, bool bold) {
-    if (textWidth(text, size, bold) <= width)
-        return text;
-    string result = text;
-    while (!result.empty() && textWidth(result + "...", size, bold) > width)
-        result.erase(result.length() - 1);
-    return result + "...";
+    sf::Font& f = bold ? boldFont : font;
+    float dots = textWidth("...", size, bold);
+    float used = 0;
+    int fits = 0;       // how many letters fit together with the dots
+
+    for (int i = 0; i < (int)text.length(); i++) {
+        used += f.getGlyph((unsigned char)text[i], size, false).advance;
+        if (used > width)
+            return text.substr(0, fits) + "...";
+        if (used + dots <= width)
+            fits = i + 1;
+    }
+    return text;        // everything fits
 }
 
 // Splits a long text into lines. Returns the number of lines.
@@ -291,12 +313,16 @@ int App::wrapText(const string& text, int size, float width, string result[], in
 
     while (i < length && count < maxLines) {
         string word;                            // next word, including the space after it
-        while (i < length && text[i] != ' ' && textWidth(word, size) < width - 20)
+        float wordWidth = 0;
+        while (i < length && text[i] != ' ' && wordWidth < width - 20) {
+            wordWidth += font.getGlyph((unsigned char)text[i], size, false).advance;
             word += text[i++];
-        while (i < length && text[i] == ' ')
+        }
+        while (i < length && text[i] == ' ') {
+            wordWidth += font.getGlyph(' ', size, false).advance;
             word += text[i++];
+        }
 
-        float wordWidth = textWidth(word, size);
         if (!line.empty() && lineWidth + wordWidth > width) {
             result[count++] = line;
             line = "";

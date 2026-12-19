@@ -70,7 +70,7 @@ private:
     bool confirmDelete;
 
     // Events
-    void handleEvents();
+    bool handleEvents();
     void typeCharacter(sf::Uint32 c);
     void pasteText();
     void scroll(int amount);

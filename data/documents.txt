@@ -122,3 +122,4 @@ TITLE: Tennis for Beginners
 TOPIC: Sports
 CONTENT: Tennis is played by two players, or by two teams of two players in doubles. Players use a racket to hit a ball over a net. A point is won when the other player cannot return the ball inside the lines. Points are counted as fifteen, thirty and forty, and a player normally needs six games to take a set. A match is usually the best of three or five sets. The four biggest tournaments are the Australian Open, the French Open, Wimbledon and the US Open. Beginners should learn the correct grip, the serve and how to move their feet quickly.
 END
+
