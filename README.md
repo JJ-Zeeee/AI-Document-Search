@@ -9,18 +9,38 @@ CS-216 Data Structures, Air University, Fall 2026
 ## Features
 
 - Search inside the full text of all documents, best match first
+- "Why this result?": every result shows how its score was made, and the search words are highlighted in the document
 - "You may also like": up to 5 similar documents
+- "How it works" screen that draws the real data structures:
+  - the graph, with BFS moving step by step
+  - the binary search tree, with the path of a search
+  - the max heap, where the best result can be taken out one by one
+  - the hash table, with all 1009 slots, collisions and linked lists
+- Speed test: the hash table against reading every document
+- Light and dark mode
 - A-Z list of titles, with suggestions while typing
 - Add and delete documents inside the app, saved to a file
 - Reload button for documents edited outside the app
 - Home screen with live numbers from the data structures
-- 63 automatic test checks
+- 70 automatic test checks
 
 ## Screenshots
 
 | Search results | Home screen |
 |---|---|
 | ![Search results](docs/screenshots/results.png) | ![Home screen](docs/screenshots/home.png) |
+
+| Graph and BFS | Binary search tree |
+|---|---|
+| ![Graph and BFS](docs/screenshots/graph.png) | ![Binary search tree](docs/screenshots/tree.png) |
+
+| Hash table | Speed test |
+|---|---|
+| ![Hash table](docs/screenshots/hash_table.png) | ![Speed test](docs/screenshots/speed.png) |
+
+| Max heap | Dark mode |
+|---|---|
+| ![Max heap](docs/screenshots/heap.png) | ![Dark mode](docs/screenshots/dark_mode.png) |
 
 ## DSA Concepts Used
 
@@ -112,7 +132,7 @@ while (count < maxResults && heap.deleteRoot(best)) {
 ## Folder Structure
 
 ```
-/src        main program, window (App) and test cases
+/src        main program, window (App), drawings of the structures (StructureView) and test cases
 /modules    data structures and the search engine
 /data       the documents
 /docs       project report and screenshots

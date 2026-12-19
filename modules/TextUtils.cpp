@@ -49,25 +49,32 @@ static bool isLetterOrDigit(char c) {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
 }
 
-bool nextWord(const string& text, int& pos, string& word) {
+bool nextRawWord(const string& text, int& pos, string& word) {
     int length = (int)text.length();
+    while (pos < length && !isLetterOrDigit(text[pos]))         // skip spaces and punctuation
+        pos++;
+    if (pos == length)
+        return false;
 
-    while (pos < length) {
-        while (pos < length && !isLetterOrDigit(text[pos]))     // skip spaces and punctuation
-            pos++;
+    int start = pos;
+    while (pos < length && isLetterOrDigit(text[pos]))
+        pos++;
+    word = toLowerCase(text.substr(start, pos - start));
+    return true;
+}
 
-        int start = pos;
-        while (pos < length && isLetterOrDigit(text[pos]))
-            pos++;
+// "networks" and "network" should match, so a plural "s" is removed
+void removePlural(string& word) {
+    int last = (int)word.length() - 1;
+    if (last >= 3 && word[last] == 's' && word[last - 1] != 's')
+        word = word.substr(0, last);
+}
 
-        word = toLowerCase(text.substr(start, pos - start));
+bool nextWord(const string& text, int& pos, string& word) {
+    while (nextRawWord(text, pos, word)) {
         if (word.length() < 2 || isStopWord(word))
             continue;
-
-        // "networks" and "network" should match, so a plural "s" is removed
-        int last = (int)word.length() - 1;
-        if (last >= 3 && word[last] == 's' && word[last - 1] != 's')
-            word = word.substr(0, last);
+        removePlural(word);
         return true;
     }
     return false;

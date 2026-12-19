@@ -22,6 +22,15 @@ public:
     }
 };
 
+// Where a node belongs in a drawing of the tree
+class TreePosition {
+public:
+    int docId;
+    int parentId;       // -1 for the root
+    int level;          // 0 for the root (how far down)
+    int column;         // place in A-Z order (how far right)
+};
+
 class BST {
 private:
     TreeNode* root;
@@ -31,6 +40,7 @@ private:
     int search(TreeNode* node, const string& title);
     void inorder(TreeNode* node, int result[], int& count, int maxResults);
     void prefixSearch(TreeNode* node, const string& prefix, int result[], int& count, int maxResults);
+    void findPositions(TreeNode* node, int parentId, int level, TreePosition result[], int& count, int maxResults);
     void deleteTree(TreeNode* node);
     int height(TreeNode* node);
 
@@ -48,6 +58,10 @@ public:
     // These fill result[] with document ids in A-Z order and return how many
     int getSorted(int result[], int maxResults);                            // O(n)
     int startsWith(const string& prefix, int result[], int maxResults);
+
+    // To draw the tree
+    int getPositions(TreePosition result[], int maxResults);                // O(n), every node
+    int getPath(const string& title, int path[], int maxResults);           // nodes visited by a search
 
     int getHeight() { return height(root); }
     void clear();

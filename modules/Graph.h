@@ -21,6 +21,7 @@ public:
     // Fills result[] with the visited documents and level[] with their distance.
     int BFS(int start, int maxLevel, int result[], int level[], int maxResults);    // O(V + E)
 
+    ListNode* getNeighbours(int vertex) { return adjacency[vertex].getHead(); }
     int getWeight(int u, int v);                // 0 if there is no edge
     int getEdgeCount();
 };

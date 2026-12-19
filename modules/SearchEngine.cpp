@@ -1,6 +1,5 @@
 #include "SearchEngine.h"
 #include <fstream>
-#include "MaxHeap.h"
 #include "TextUtils.h"
 
 SearchEngine::SearchEngine() {
@@ -112,47 +111,68 @@ bool SearchEngine::deleteDocument(int docId, string& message) {
     return true;
 }
 
+int SearchEngine::getQueryWords(const string& query, string words[], int maxWords) {
+    int count = 0;
+    int pos = 0;
+    string word;
+    while (count < maxWords && nextWord(query, pos, word)) {
+        bool repeated = false;              // so that "data data" is not counted twice
+        for (int i = 0; i < count; i++) {
+            if (words[i] == word)
+                repeated = true;
+        }
+        if (!repeated) {
+            words[count] = word;
+            count++;
+        }
+    }
+    return count;
+}
+
+bool SearchEngine::isInTitle(const string& word, int docId) {
+    string titleWord;
+    int pos = 0;
+    while (nextWord(documents[docId].title, pos, titleWord)) {
+        if (titleWord == word)
+            return true;
+    }
+    return false;
+}
+
 // score = how many times the query words appear + bonus if a word is in the title
-int SearchEngine::search(const string& query, SearchResult results[], int maxResults) {
+void SearchEngine::fillHeap(const string& query, MaxHeap& heap) {
     int scores[MAX_DOCUMENTS];
     for (int i = 0; i < MAX_DOCUMENTS; i++)
         scores[i] = 0;
 
     // Step 1: the hash table finds the documents of every query word
-    string word;
-    string alreadyUsed = " ";           // so that "data data" is not counted twice
-    int pos = 0;
-    while (nextWord(query, pos, word)) {
-        if (alreadyUsed.find(" " + word + " ") != string::npos)
-            continue;
-        alreadyUsed += word + " ";
-
-        LinkedList* list = wordIndex.search(word);
+    string words[MAX_QUERY_WORDS];
+    int wordCount = getQueryWords(query, words, MAX_QUERY_WORDS);
+    for (int i = 0; i < wordCount; i++) {
+        LinkedList* list = wordIndex.search(words[i]);
         if (list == NULL)
             continue;
 
         ListNode* entry = list->getHead();
         while (entry != NULL) {
             scores[entry->docId] += entry->value;
-
-            string titleWord;
-            int titlePos = 0;
-            while (nextWord(documents[entry->docId].title, titlePos, titleWord)) {
-                if (titleWord == word) {
-                    scores[entry->docId] += TITLE_BONUS;
-                    break;
-                }
-            }
+            if (isInTitle(words[i], entry->docId))
+                scores[entry->docId] += TITLE_BONUS;
             entry = entry->next;
         }
     }
 
-    // Step 2: the max heap gives them back with the best score first
-    MaxHeap heap;
+    // Step 2: every document with a score goes into the max heap
     for (int i = 0; i < MAX_DOCUMENTS; i++) {
         if (scores[i] > 0)
             heap.insert(i, scores[i]);
     }
+}
+
+// Step 3: the heap gives the documents back with the best score first
+int SearchEngine::search(const string& query, SearchResult results[], int maxResults) {
+    MaxHeap heap;
+    fillHeap(query, heap);
 
     int count = 0;
     HeapItem best;
@@ -163,6 +183,75 @@ int SearchEngine::search(const string& query, SearchResult results[], int maxRes
         count++;
     }
     return count;
+}
+
+// Says which query words are in the document, to show how the score was made
+int SearchEngine::explainScore(const string& query, int docId, WordMatch matches[], int maxMatches) {
+    string words[MAX_QUERY_WORDS];
+    int wordCount = getQueryWords(query, words, MAX_QUERY_WORDS);
+    int count = 0;
+    for (int i = 0; i < wordCount && count < maxMatches; i++) {
+        LinkedList* list = wordIndex.search(words[i]);
+        if (list == NULL)
+            continue;
+        ListNode* entry = list->search(docId);
+        if (entry == NULL)
+            continue;
+        matches[count].word = words[i];
+        matches[count].count = entry->value;
+        matches[count].inTitle = isInTitle(words[i], docId);
+        count++;
+    }
+    return count;
+}
+
+// Fast way: go straight to the word and add up the numbers in its linked list
+int SearchEngine::countWithHashTable(const string& query) {
+    string words[MAX_QUERY_WORDS];
+    int wordCount = getQueryWords(query, words, MAX_QUERY_WORDS);
+    int total = 0;
+    for (int i = 0; i < wordCount; i++) {
+        LinkedList* list = wordIndex.search(words[i]);
+        if (list == NULL)
+            continue;
+        ListNode* entry = list->getHead();
+        while (entry != NULL) {
+            total += entry->value;
+            entry = entry->next;
+        }
+    }
+    return total;
+}
+
+// Slow way (linear search): read every word of every document
+int SearchEngine::countByReading(const string& query, int& wordsRead) {
+    string words[MAX_QUERY_WORDS];
+    int wordCount = getQueryWords(query, words, MAX_QUERY_WORDS);
+    int total = 0;
+    wordsRead = 0;
+
+    for (int d = 0; d < MAX_DOCUMENTS; d++) {
+        if (!documents[d].used)
+            continue;
+        string text = documents[d].title + " " + documents[d].topic + " " + documents[d].content;
+        string word;
+        int pos = 0;
+        while (nextRawWord(text, pos, word)) {
+            wordsRead++;
+            removePlural(word);
+            for (int i = 0; i < wordCount; i++) {
+                if (words[i] == word)
+                    total++;
+            }
+        }
+    }
+    return total;
+}
+
+int SearchEngine::getTreePath(int docId, int path[], int maxResults) {
+    if (!exists(docId))
+        return 0;
+    return titleTree.getPath(toLowerCase(documents[docId].title), path, maxResults);
 }
 
 // BFS visits the most similar documents first, then the documents similar to those

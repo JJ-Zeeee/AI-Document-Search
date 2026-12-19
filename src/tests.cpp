@@ -129,6 +129,14 @@ static void testBST() {
     check("prefix search for \"de\"", tree.startsWith("de", result, 20) == 2 && sameOrder(result, prefix, 2));
     check("prefix with no match", tree.startsWith("zz", result, 20) == 0);
 
+    TreePosition places[20];
+    int placeCount = tree.getPositions(places, 20);
+    check("positions: root m is on level 0 in column 5", placeCount == 9 && places[5].docId == 0
+          && places[5].level == 0 && places[5].column == 5 && places[5].parentId == -1);
+    check("positions: \"desk\" is below \"deep\"", places[2].docId == 8 && places[2].parentId == 7 && places[2].level == 4);
+    int way[] = { 0, 2, 5 };
+    check("search path to \"p\" is m, t, p", tree.getPath("p", result, 20) == 3 && sameOrder(result, way, 3));
+
     tree.remove("w");
     check("delete a leaf", tree.search("w") == -1 && tree.getSorted(result, 20) == 8);
     tree.remove("t");
@@ -154,6 +162,12 @@ static void testMaxHeap() {
     int scores[] = { 4, 15, 8, 23, 1, 15, 42 };
     for (int i = 0; i < 7; i++)
         heap.insert(i, scores[i]);
+    bool parentsBigger = true;
+    for (int i = 1; i < heap.getSize(); i++) {
+        if (heap.getItem(i).score > heap.getItem((i - 1) / 2).score)
+            parentsBigger = false;
+    }
+    check("no child is bigger than its parent", parentsBigger);
     int order[7];
     int count = 0;
     while (heap.deleteRoot(item))
@@ -251,6 +265,29 @@ static void testSearchEngine(const string& dataFile) {
     int singleScore = results[0].score;
     int twice = engine->search("neural NEURAL", results, MAX_DOCUMENTS);
     check("repeated query word is counted once", single == twice && singleScore == results[0].score);
+
+    const string query = "neural network data";
+    count = engine->search(query, results, MAX_DOCUMENTS);
+    bool explained = count > 0;
+    for (int i = 0; i < count; i++) {
+        WordMatch matches[MAX_QUERY_WORDS];
+        int matchCount = engine->explainScore(query, results[i].docId, matches, MAX_QUERY_WORDS);
+        int sum = 0;
+        for (int m = 0; m < matchCount; m++)
+            sum += matches[m].count + (matches[m].inTitle ? TITLE_BONUS : 0);
+        if (sum != results[i].score)
+            explained = false;
+    }
+    check("the explanation adds up to the score of every result", explained);
+    int wordsRead = 0;
+    int slow = engine->countByReading(query, wordsRead);
+    check("hash table and reading everything give the same count",
+          slow > 0 && slow == engine->countWithHashTable(query) && wordsRead > slow);
+    WordNode* chain = engine->getChain(engine->getSlot("network"));
+    while (chain != NULL && chain->word != "network")
+        chain = chain->next;
+    check("a word is in the chain of its slot", chain != NULL);
+
     check("unknown word gives no results", engine->search("qwertyzxc", results, MAX_DOCUMENTS) == 0);
     check("empty query gives no results", engine->search("   ", results, MAX_DOCUMENTS) == 0);
 

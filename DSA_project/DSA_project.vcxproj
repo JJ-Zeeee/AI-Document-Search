@@ -150,6 +150,7 @@
   <ItemGroup>
     <ClCompile Include="..\src\main.cpp" />
     <ClCompile Include="..\src\App.cpp" />
+    <ClCompile Include="..\src\StructureView.cpp" />
     <ClCompile Include="..\src\tests.cpp" />
     <ClCompile Include="..\modules\LinkedList.cpp" />
     <ClCompile Include="..\modules\Queue.cpp" />
@@ -162,6 +163,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\src\App.h" />
+    <ClInclude Include="..\src\Theme.h" />
     <ClInclude Include="..\src\tests.h" />
     <ClInclude Include="..\modules\LinkedList.h" />
     <ClInclude Include="..\modules\Queue.h" />

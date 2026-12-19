@@ -116,6 +116,44 @@ int BST::startsWith(const string& prefix, int result[], int maxResults) {
     return count;
 }
 
+// Inorder traversal again: the visiting order is the column of the node
+void BST::findPositions(TreeNode* node, int parentId, int level, TreePosition result[], int& count, int maxResults) {
+    if (node == NULL)
+        return;
+    findPositions(node->left, node->docId, level + 1, result, count, maxResults);
+    if (count < maxResults) {
+        result[count].docId = node->docId;
+        result[count].parentId = parentId;
+        result[count].level = level;
+        result[count].column = count;
+        count++;
+    }
+    findPositions(node->right, node->docId, level + 1, result, count, maxResults);
+}
+
+int BST::getPositions(TreePosition result[], int maxResults) {
+    int count = 0;
+    findPositions(root, -1, 0, result, count, maxResults);
+    return count;
+}
+
+// Same steps as search, but it writes down every node on the way
+int BST::getPath(const string& title, int path[], int maxResults) {
+    int count = 0;
+    TreeNode* current = root;
+    while (current != NULL && count < maxResults) {
+        path[count] = current->docId;
+        count++;
+        if (title == current->title)
+            break;
+        if (title < current->title)
+            current = current->left;
+        else
+            current = current->right;
+    }
+    return count;
+}
+
 int BST::height(TreeNode* node) {
     if (node == NULL)
         return -1;

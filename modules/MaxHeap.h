@@ -29,4 +29,5 @@ public:
     bool deleteRoot(HeapItem& item);        // O(log n), false if the heap is empty
     bool isEmpty() { return size == 0; }
     int getSize() { return size; }
+    HeapItem getItem(int index) { return arr[index]; }      // to draw the heap
 };
