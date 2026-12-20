@@ -2,7 +2,7 @@
 #include "LinkedList.h"
 
 // WEIGHTED UNDIRECTED GRAPH (adjacency list)
-// Weight = how many different keywords they share
+// Weight = how many keywords two documents share
 
 const int MAX_VERTICES = 100;
 

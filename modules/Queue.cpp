@@ -1,15 +1,18 @@
 #include "Queue.h"
 
+// Starts with an empty queue
 Queue::Queue() {
     front = NULL;
     rear = NULL;
 }
 
+// Removes all nodes when the queue is destroyed
 Queue::~Queue() {
     while (!isEmpty())
         dequeue();
 }
 
+// Adds a value at the rear
 void Queue::enqueue(int value) {
     QueueNode* newNode = new QueueNode(value);
     if (rear == NULL) {
@@ -21,6 +24,7 @@ void Queue::enqueue(int value) {
     rear = newNode;
 }
 
+// Removes and returns the front value, -1 if empty
 int Queue::dequeue() {
     if (front == NULL)
         return -1;

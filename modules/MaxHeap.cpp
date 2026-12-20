@@ -1,5 +1,6 @@
 #include "MaxHeap.h"
 
+// Starts with an empty heap
 MaxHeap::MaxHeap() {
     size = 0;
 }
@@ -11,12 +12,14 @@ bool MaxHeap::isBigger(const HeapItem& a, const HeapItem& b) {
     return a.docId < b.docId;
 }
 
+// Swaps two items in the array
 void MaxHeap::swapItems(int i, int j) {
     HeapItem temp = arr[i];
     arr[i] = arr[j];
     arr[j] = temp;
 }
 
+// Moves an item up while it is bigger than its parent
 void MaxHeap::heapifyUp(int index) {
     while (index > 0) {
         int parent = (index - 1) / 2;
@@ -27,6 +30,7 @@ void MaxHeap::heapifyUp(int index) {
     }
 }
 
+// Moves an item down while a child is bigger
 void MaxHeap::heapifyDown(int index) {
     while (true) {
         int left = 2 * index + 1;
@@ -45,6 +49,7 @@ void MaxHeap::heapifyDown(int index) {
     }
 }
 
+// Adds an item at the end and moves it up
 bool MaxHeap::insert(int docId, int score) {
     if (size == HEAP_CAPACITY)
         return false;
@@ -56,6 +61,7 @@ bool MaxHeap::insert(int docId, int score) {
     return true;
 }
 
+// Takes out the root, which has the highest score
 bool MaxHeap::deleteRoot(HeapItem& item) {
     if (size == 0)
         return false;

@@ -23,6 +23,7 @@ string findDataFile() {
     return "";
 }
 
+// Opens the window, or runs the tests
 int main(int argc, char* argv[]) {
     string dataFile = findDataFile();
     if (dataFile.empty()) {

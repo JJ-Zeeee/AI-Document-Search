@@ -1,14 +1,17 @@
 #include "LinkedList.h"
 
+// Starts with an empty list
 LinkedList::LinkedList() {
     head = NULL;
     size = 0;
 }
 
+// Deletes all nodes when the list is destroyed
 LinkedList::~LinkedList() {
     clear();
 }
 
+// Adds a new node at the start of the list
 void LinkedList::insertAtHead(int docId, int value) {
     ListNode* newNode = new ListNode(docId, value);
     newNode->next = head;
@@ -16,6 +19,7 @@ void LinkedList::insertAtHead(int docId, int value) {
     size++;
 }
 
+// Adds a node in order, biggest value first
 void LinkedList::insertSorted(int docId, int value) {
     ListNode* newNode = new ListNode(docId, value);
     size++;
@@ -34,6 +38,7 @@ void LinkedList::insertSorted(int docId, int value) {
     current->next = newNode;
 }
 
+// Finds the node of a document, NULL if not found
 ListNode* LinkedList::search(int docId) {
     ListNode* current = head;
     while (current != NULL) {
@@ -44,6 +49,7 @@ ListNode* LinkedList::search(int docId) {
     return NULL;
 }
 
+// Removes the node of a document
 bool LinkedList::remove(int docId) {
     ListNode* current = head;
     ListNode* previous = NULL;
@@ -65,6 +71,7 @@ bool LinkedList::remove(int docId) {
     return true;
 }
 
+// Deletes every node
 void LinkedList::clear() {
     while (head != NULL) {
         ListNode* temp = head;

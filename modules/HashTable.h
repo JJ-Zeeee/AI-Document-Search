@@ -9,6 +9,7 @@ using namespace std;
 
 const int TABLE_SIZE = 1009;    // a prime number spreads the words better
 
+// One word and the documents that have it
 class WordNode {
 public:
     string word;

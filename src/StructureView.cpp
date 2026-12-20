@@ -11,6 +11,7 @@ const float VIEW_H = PANEL_H - 126;
 const sf::Color PURPLE(106, 76, 226);
 const int STEP_TIME = 450;                      // milliseconds between two animation steps
 
+// Opens a tab and prepares its data
 void App::openTab(Tab newTab) {
     screen = STRUCTURES;
     tab = newTab;
@@ -47,6 +48,7 @@ void App::openTab(Tab newTab) {
     }
 }
 
+// Starts the BFS or the tree search for a document
 void App::selectDocument(int docId) {
     selectedId = docId;
     step = 0;
@@ -58,6 +60,7 @@ void App::selectDocument(int docId) {
     status = "Click any document in the drawing or in the list on the left.";
 }
 
+// Fills the heap again with the search results
 void App::refillHeap() {
     heap = MaxHeap();
     engine.fillHeap(shownQuery, heap);
@@ -81,6 +84,7 @@ void App::measureSpeed() {
     status = "Measured now on this computer.";
 }
 
+// Moves the animation one step forward
 bool App::nextStep() {
     if (screen != STRUCTURES || step >= stepCount)
         return false;
@@ -91,6 +95,7 @@ bool App::nextStep() {
     return true;
 }
 
+// Draws the tab buttons and the open tab
 void App::drawStructures() {
     drawCard(sf::FloatRect(MAIN_X, PANEL_Y, MAIN_W, PANEL_H), theme.panel, theme.border);
 
@@ -120,11 +125,13 @@ void App::drawStructures() {
     }
 }
 
+// Draws the heading of a tab
 void App::drawInfo(const string& title, const string& info, float width) {
     drawText(fitText(title, 17, width, true), VIEW_X, PANEL_Y + 56, 17, theme.text, true);
     drawText(fitText(info, 14, width), VIEW_X, PANEL_Y + 82, 14, theme.muted);
 }
 
+// Draws the graph and the BFS
 void App::drawGraphTab() {
     int sorted[MAX_DOCUMENTS];
     int ids[MAX_DOCUMENTS];
@@ -262,6 +269,7 @@ void App::drawGraphTab() {
         selectDocument(clickedId);
 }
 
+// Draws the binary search tree
 void App::drawTreeTab() {
     TreePosition nodes[MAX_DOCUMENTS];
     int count = engine.getTreePositions(nodes, MAX_DOCUMENTS);
@@ -349,6 +357,7 @@ void App::drawTreeTab() {
         selectDocument(clickedId);
 }
 
+// Draws the max heap and its array
 void App::drawHeapTab() {
     const int MAX_DRAWN = 31;
     const float TREE_W = 560;
@@ -439,6 +448,7 @@ void App::drawHeapTab() {
         drawTooltip(engine.getDocument(hovered).title);
 }
 
+// Draws the hash table slots and the chain of one slot
 void App::drawHashTab() {
     const int COLUMNS = 72;
     const float CELL = 11;
@@ -551,11 +561,13 @@ void App::drawHashTab() {
     }
 }
 
+// Changes a time into text
 static string showTime(float microseconds) {
     int tenths = (int)(microseconds * 10 + 0.5f);
     return to_string(tenths / 10) + "." + to_string(tenths % 10) + " microseconds";
 }
 
+// Compares the hash table with reading every document
 void App::drawSpeedTab() {
     drawInfo("Searching for \"" + shownQuery + "\" in two ways",
              "Both count the search words in all " + to_string(engine.getDocumentCount()) + " documents, and both get the same answer: "

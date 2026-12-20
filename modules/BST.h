@@ -4,6 +4,7 @@ using namespace std;
 
 // BINARY SEARCH TREE of document titles
 
+// One node of the tree
 class TreeNode {
 public:
     string title;
@@ -19,6 +20,7 @@ public:
     }
 };
 
+// Place of a node in the drawing
 class TreePosition {
 public:
     int docId;

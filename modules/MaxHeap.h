@@ -5,6 +5,7 @@
 
 const int HEAP_CAPACITY = 100;
 
+// A document and its score
 class HeapItem {
 public:
     int docId;

@@ -10,6 +10,7 @@ const sf::Color GREEN(22, 130, 84);
 const sf::Color RED(200, 50, 50);
 const sf::Color GREY(100, 112, 133);
 
+// Colours of the window
 class Theme {
 public:
     bool dark;
@@ -31,6 +32,7 @@ public:
 
     Theme() { setDark(false); }
 
+    // Switches between light and dark colours
     void setDark(bool on) {
         dark = on;
         if (!dark) {

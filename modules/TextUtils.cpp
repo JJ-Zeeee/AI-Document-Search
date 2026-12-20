@@ -1,5 +1,6 @@
 #include "TextUtils.h"
 
+// Changes capital letters to small letters
 string toLowerCase(const string& text) {
     string result = text;
     for (int i = 0; i < (int)result.length(); i++) {
@@ -9,10 +10,12 @@ string toLowerCase(const string& text) {
     return result;
 }
 
+// Checks for a space, tab or new line
 static bool isSpace(char c) {
     return c == ' ' || c == '\t' || c == '\r' || c == '\n';
 }
 
+// Removes spaces from the start and the end
 string trim(const string& text) {
     int start = 0;
     int end = (int)text.length() - 1;
@@ -23,6 +26,7 @@ string trim(const string& text) {
     return text.substr(start, end - start + 1);
 }
 
+// Checks for common words like "the" and "is"
 bool isStopWord(const string& word) {
     static const string stopWords[] = {
         "a", "about", "after", "all", "also", "an", "and", "any", "are", "as", "at",
@@ -45,10 +49,12 @@ bool isStopWord(const string& word) {
     return false;
 }
 
+// Checks for a letter or a number
 static bool isLetterOrDigit(char c) {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
 }
 
+// Reads the next word of the text in lowercase
 bool nextRawWord(const string& text, int& pos, string& word) {
     int length = (int)text.length();
     while (pos < length && !isLetterOrDigit(text[pos]))
@@ -70,6 +76,7 @@ void removePlural(string& word) {
         word = word.substr(0, last);
 }
 
+// Reads the next useful word and skips the common ones
 bool nextWord(const string& text, int& pos, string& word) {
     while (nextRawWord(text, pos, word)) {
         if (word.length() < 2 || isStopWord(word))

@@ -25,6 +25,7 @@ const float PANEL_H = HEIGHT - HEADER_H - STATUS_H - 28;
 const float MAIN_X = LEFT_W + 28;
 const float MAIN_W = WIDTH - MAIN_X - 14;
 
+// A box where the user can type
 class TextBox {
 public:
     string text;
@@ -37,6 +38,7 @@ public:
     }
 };
 
+// The window of the program
 class App {
 private:
     sf::RenderWindow window;

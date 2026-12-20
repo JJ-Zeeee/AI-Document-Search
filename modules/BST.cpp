@@ -1,13 +1,16 @@
 #include "BST.h"
 
+// Starts with an empty tree
 BST::BST() {
     root = NULL;
 }
 
+// Deletes the tree when it is destroyed
 BST::~BST() {
     clear();
 }
 
+// Smaller titles go left, bigger titles go right
 TreeNode* BST::insert(TreeNode* node, const string& title, int docId) {
     if (node == NULL)
         return new TreeNode(title, docId);
@@ -20,10 +23,12 @@ TreeNode* BST::insert(TreeNode* node, const string& title, int docId) {
     return node;
 }
 
+// Adds a title to the tree
 void BST::insert(const string& title, int docId) {
     root = insert(root, title, docId);
 }
 
+// Goes left or right until the title is found
 int BST::search(TreeNode* node, const string& title) {
     if (node == NULL)
         return -1;
@@ -34,10 +39,12 @@ int BST::search(TreeNode* node, const string& title) {
     return search(node->right, title);
 }
 
+// Returns the document id of a title, -1 if not found
 int BST::search(const string& title) {
     return search(root, title);
 }
 
+// Finds the node and deletes it
 TreeNode* BST::deleteNode(TreeNode* node, const string& title) {
     if (node == NULL)
         return NULL;
@@ -47,11 +54,13 @@ TreeNode* BST::deleteNode(TreeNode* node, const string& title) {
     else if (title > node->title)
         node->right = deleteNode(node->right, title);
     else {
+        // No left child: the right child takes its place
         if (node->left == NULL) {
             TreeNode* temp = node->right;
             delete node;
             return temp;
         }
+        // No right child: the left child takes its place
         if (node->right == NULL) {
             TreeNode* temp = node->left;
             delete node;
@@ -70,10 +79,12 @@ TreeNode* BST::deleteNode(TreeNode* node, const string& title) {
     return node;
 }
 
+// Removes a title from the tree
 void BST::remove(const string& title) {
     root = deleteNode(root, title);
 }
 
+// Inorder traversal: left, root, right
 void BST::inorder(TreeNode* node, int result[], int& count, int maxResults) {
     if (node == NULL)
         return;
@@ -85,6 +96,7 @@ void BST::inorder(TreeNode* node, int result[], int& count, int maxResults) {
     inorder(node->right, result, count, maxResults);
 }
 
+// Gives all titles from A to Z
 int BST::getSorted(int result[], int maxResults) {
     int count = 0;
     inorder(root, result, count, maxResults);
@@ -108,12 +120,14 @@ void BST::prefixSearch(TreeNode* node, const string& prefix, int result[], int& 
         prefixSearch(node->right, prefix, result, count, maxResults);
 }
 
+// Gives the titles that start with the typed letters
 int BST::startsWith(const string& prefix, int result[], int maxResults) {
     int count = 0;
     prefixSearch(root, prefix, result, count, maxResults);
     return count;
 }
 
+// Finds the level and column of every node for the drawing
 void BST::findPositions(TreeNode* node, int parentId, int level, TreePosition result[], int& count, int maxResults) {
     if (node == NULL)
         return;
@@ -128,12 +142,14 @@ void BST::findPositions(TreeNode* node, int parentId, int level, TreePosition re
     findPositions(node->right, node->docId, level + 1, result, count, maxResults);
 }
 
+// Gives the position of every node
 int BST::getPositions(TreePosition result[], int maxResults) {
     int count = 0;
     findPositions(root, -1, 0, result, count, maxResults);
     return count;
 }
 
+// Saves the nodes that are visited while searching a title
 int BST::getPath(const string& title, int path[], int maxResults) {
     int count = 0;
     TreeNode* current = root;
@@ -150,6 +166,7 @@ int BST::getPath(const string& title, int path[], int maxResults) {
     return count;
 }
 
+// Height of the tree, -1 if it is empty
 int BST::height(TreeNode* node) {
     if (node == NULL)
         return -1;
@@ -160,6 +177,7 @@ int BST::height(TreeNode* node) {
     return rightHeight + 1;
 }
 
+// Postorder: deletes the children first, then the node
 void BST::deleteTree(TreeNode* node) {
     if (node == NULL)
         return;
@@ -168,6 +186,7 @@ void BST::deleteTree(TreeNode* node) {
     delete node;
 }
 
+// Deletes the whole tree
 void BST::clear() {
     deleteTree(root);
     root = NULL;

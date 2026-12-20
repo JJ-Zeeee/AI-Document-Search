@@ -7,6 +7,7 @@ const int ROWS_TITLES = 13;
 const int ROWS_RESULTS = 5;
 const int ROWS_LINES = 16;
 
+// Sets the starting values
 App::App()
     : searchBox("Search, e.g. neural network", 80),
       filterBox("Type a title...", 40),
@@ -43,6 +44,7 @@ App::App()
     wordsFound = 0;
 }
 
+// Loads the fonts and the documents
 bool App::start(const string& path) {
     bool fontsLoaded = font.loadFromFile("C:/Windows/Fonts/segoeui.ttf")
                        && boldFont.loadFromFile("C:/Windows/Fonts/segoeuib.ttf");
@@ -62,6 +64,7 @@ bool App::start(const string& path) {
     return loaded;
 }
 
+// Main loop of the window
 void App::run() {
     window.create(sf::VideoMode(WIDTH, HEIGHT), "AI-Powered Intelligent Search and Recommendation System",
                   sf::Style::Titlebar | sf::Style::Resize | sf::Style::Close,
@@ -90,6 +93,7 @@ void App::run() {
     window.close();
 }
 
+// Reads the mouse and the keyboard
 bool App::handleEvents() {
     bool anyEvent = false;
     sf::Event event;
@@ -131,6 +135,7 @@ void App::resize(float newWidth, float newHeight) {
     wrapDocument();
 }
 
+// Puts the typed letter in the active text box
 void App::typeCharacter(sf::Uint32 c) {
     if (activeBox == NULL)
         return;
@@ -162,6 +167,7 @@ void App::typeCharacter(sf::Uint32 c) {
         refreshTitles();
 }
 
+// Pastes the copied text with Ctrl + V
 void App::pasteText() {
     if (activeBox == NULL)
         return;
@@ -193,6 +199,7 @@ void App::pasteText() {
         refreshTitles();
 }
 
+// Stops the scrolling at the start and the end
 static int limitScroll(int value, int total, int visible) {
     if (value > total - visible)
         value = total - visible;
@@ -201,6 +208,7 @@ static int limitScroll(int value, int total, int visible) {
     return value;
 }
 
+// Scrolls the part that is under the mouse
 void App::scroll(int amount) {
     if (mouse.x < LEFT_W + 14)
         titleScroll = limitScroll(titleScroll + amount, titleCount, ROWS_TITLES);
@@ -210,11 +218,13 @@ void App::scroll(int amount) {
         lineScroll = limitScroll(lineScroll + amount, lineCount, ROWS_LINES);
 }
 
+// Updates the list of titles on the left
 void App::refreshTitles() {
     titleCount = engine.getTitles(filterBox.text, titles, MAX_DOCUMENTS);
     titleScroll = 0;
 }
 
+// Runs when a title on the left is clicked
 void App::chooseTitle(int docId) {
     if (screen == STRUCTURES && (tab == TAB_GRAPH || tab == TAB_TREE))
         selectDocument(docId);
@@ -222,6 +232,7 @@ void App::chooseTitle(int docId) {
         openDocument(docId);
 }
 
+// Searches and shows the results
 void App::runSearch() {
     lastQuery = searchBox.text;
     resultCount = engine.search(lastQuery, results, MAX_DOCUMENTS);
@@ -230,6 +241,7 @@ void App::runSearch() {
     status = "Found " + to_string(resultCount) + " documents for \"" + lastQuery + "\".";
 }
 
+// Opens a document and finds similar ones
 void App::openDocument(int docId) {
     if (!engine.exists(docId))
         return;
@@ -252,6 +264,7 @@ void App::openDocument(int docId) {
     status = "Opened \"" + engine.getDocument(docId).title + "\".";
 }
 
+// Divides the open document into lines
 void App::wrapDocument() {
     if (!engine.exists(openId))
         return;
@@ -259,6 +272,7 @@ void App::wrapDocument() {
     lineScroll = limitScroll(lineScroll, lineCount, ROWS_LINES);
 }
 
+// Goes back to the last screen
 void App::goBack() {
     status = "";
     if (previousScreen == STRUCTURES)
@@ -267,6 +281,7 @@ void App::goBack() {
         screen = previousScreen;
 }
 
+// Saves the document from the add form
 void App::saveNewDocument() {
     if (!engine.addDocument(titleBox.text, topicBox.text, contentBox.text, status))
         return;
@@ -285,6 +300,7 @@ void App::saveNewDocument() {
     status = message;
 }
 
+// Asks first, then deletes the open document
 void App::deleteOpenDocument() {
     if (!confirmDelete) {
         confirmDelete = true;
@@ -304,6 +320,7 @@ void App::deleteOpenDocument() {
     status = message;
 }
 
+// Reads the file again
 void App::reload() {
     if (engine.loadFromFile(dataPath, status)) {
         screen = HOME;
@@ -315,6 +332,7 @@ void App::reload() {
     }
 }
 
+// Width of one letter
 float App::letterWidth(char letter, int size, bool bold) {
     int realSize = (int)(size * scale + 0.5f);
     if (realSize < 1)
@@ -323,6 +341,7 @@ float App::letterWidth(char letter, int size, bool bold) {
     return f.getGlyph((unsigned char)letter, realSize, false).advance * size / realSize;
 }
 
+// Width of a whole text
 float App::textWidth(const string& text, int size, bool bold) {
     float width = 0;
     for (int i = 0; i < (int)text.length(); i++)
@@ -330,6 +349,7 @@ float App::textWidth(const string& text, int size, bool bold) {
     return width;
 }
 
+// Cuts a long text and adds "..."
 string App::fitText(const string& text, int size, float width, bool bold) {
     float dots = textWidth("...", size, bold);
     float used = 0;
@@ -345,6 +365,7 @@ string App::fitText(const string& text, int size, float width, bool bold) {
     return text;
 }
 
+// Breaks a text into lines and returns how many
 int App::wrapText(const string& text, int size, float width, string result[], int maxLines) {
     int count = 0;
     string line;
@@ -377,10 +398,12 @@ int App::wrapText(const string& text, int size, float width, string result[], in
     return count;
 }
 
+// Checks if the mouse is over an area
 bool App::isHover(sf::FloatRect r) {
     return r.contains(mouse);
 }
 
+// Checks if an area was clicked
 bool App::isClicked(sf::FloatRect r) {
     if (!clicked || !r.contains(mouse))
         return false;
@@ -388,6 +411,7 @@ bool App::isClicked(sf::FloatRect r) {
     return true;
 }
 
+// Draws a rectangle
 void App::drawRect(sf::FloatRect r, sf::Color fill, sf::Color border) {
     sf::RectangleShape shape(sf::Vector2f(r.width, r.height));
     shape.setPosition(r.left, r.top);
@@ -397,6 +421,7 @@ void App::drawRect(sf::FloatRect r, sf::Color fill, sf::Color border) {
     window.draw(shape);
 }
 
+// Draws a box with round corners
 void App::drawCard(sf::FloatRect r, sf::Color fill, sf::Color border, float radius) {
     if (radius > r.height / 2)
         radius = r.height / 2;
@@ -420,6 +445,7 @@ void App::drawCard(sf::FloatRect r, sf::Color fill, sf::Color border, float radi
     window.draw(shape);
 }
 
+// Draws a circle
 void App::drawCircle(float x, float y, float radius, sf::Color fill, sf::Color border) {
     sf::CircleShape circle(radius);
     circle.setOrigin(radius, radius);
@@ -430,6 +456,7 @@ void App::drawCircle(float x, float y, float radius, sf::Color fill, sf::Color b
     window.draw(circle);
 }
 
+// Draws a line between two points
 void App::drawLine(sf::Vector2f a, sf::Vector2f b, float thickness, sf::Color color) {
     float dx = b.x - a.x;
     float dy = b.y - a.y;
@@ -441,6 +468,7 @@ void App::drawLine(sf::Vector2f a, sf::Vector2f b, float thickness, sf::Color co
     window.draw(line);
 }
 
+// Draws an arrow
 void App::drawArrow(float x1, float x2, float y, sf::Color color) {
     drawLine(sf::Vector2f(x1, y), sf::Vector2f(x2 - 5, y), 2, color);
     sf::ConvexShape head(3);
@@ -451,6 +479,7 @@ void App::drawArrow(float x1, float x2, float y, sf::Color color) {
     window.draw(head);
 }
 
+// Draws text on the screen
 void App::drawText(const string& text, float x, float y, int size, sf::Color color, bool bold) {
     // In a bigger window real bigger letters are used, because stretched letters look blurry
     int realSize = (int)(size * scale + 0.5f);
@@ -466,10 +495,12 @@ void App::drawText(const string& text, float x, float y, int size, sf::Color col
     window.draw(t);
 }
 
+// Draws text in the center
 void App::drawCentered(const string& text, float centerX, float y, int size, sf::Color color, bool bold) {
     drawText(text, centerX - textWidth(text, size, bold) / 2, y, size, color, bold);
 }
 
+// Draws a line with the search words highlighted
 void App::drawMarkedLine(const string& line, float x, float y, int size) {
     string word;
     int pos = 0;
@@ -488,6 +519,7 @@ void App::drawMarkedLine(const string& line, float x, float y, int size) {
     drawText(line, x, y, size, theme.text);
 }
 
+// Draws a small label near the mouse
 void App::drawTooltip(const string& text) {
     float w = textWidth(text, 14) + 20;
     float x = mouse.x + 14;
@@ -497,6 +529,7 @@ void App::drawTooltip(const string& text) {
     drawText(text, x + 10, mouse.y - 30, 14, WHITE);
 }
 
+// Draws a button and returns true if it is clicked
 bool App::button(sf::FloatRect r, const string& label, sf::Color color) {
     sf::Color fill = color;
     if (isHover(r))
@@ -506,6 +539,7 @@ bool App::button(sf::FloatRect r, const string& label, sf::Color color) {
     return isClicked(r);
 }
 
+// Draws a box where the user can type
 void App::textBox(sf::FloatRect r, TextBox& box, bool multiLine) {
     if (isClicked(r))
         activeBox = &box;
@@ -535,6 +569,7 @@ void App::textBox(sf::FloatRect r, TextBox& box, bool multiLine) {
         drawText(wrapped[i], r.left + 12, r.top + 9 + (i - first) * 22, 16, theme.text);
 }
 
+// Draws the whole window
 void App::draw() {
     window.clear(theme.background);
 
@@ -553,6 +588,7 @@ void App::draw() {
     window.display();
 }
 
+// Draws the top bar with the search box and buttons
 void App::drawHeader() {
     drawRect(sf::FloatRect(viewCorner.x, viewCorner.y, WIDTH - 2 * viewCorner.x, HEADER_H - viewCorner.y), theme.header, theme.header);
     drawText("DocSearch AI", 20, 13, 23, WHITE, true);
@@ -576,6 +612,7 @@ void App::drawHeader() {
         theme.setDark(!theme.dark);
 }
 
+// Draws the A-Z list on the left
 void App::drawTitleList() {
     drawCard(sf::FloatRect(14, PANEL_Y, LEFT_W, PANEL_H), theme.panel, theme.border);
     drawText("All documents (A-Z)", 28, PANEL_Y + 12, 17, theme.text, true);
@@ -604,6 +641,7 @@ void App::drawTitleList() {
         drawText("Scroll for more  (" + to_string(titleCount) + " in total)", 28, PANEL_Y + PANEL_H - 25, 13, theme.muted);
 }
 
+// Draws the home screen
 void App::drawHome() {
     drawCard(sf::FloatRect(MAIN_X, PANEL_Y, MAIN_W, PANEL_H), theme.panel, theme.border);
     float x = MAIN_X + 28;
@@ -644,6 +682,7 @@ void App::drawHome() {
     }
 }
 
+// Draws the search results
 void App::drawResults() {
     drawCard(sf::FloatRect(MAIN_X, PANEL_Y, MAIN_W, PANEL_H), theme.panel, theme.border);
     float x = MAIN_X + 20;
@@ -699,6 +738,7 @@ void App::drawResults() {
         drawText("Scroll for more results", x, PANEL_Y + PANEL_H - 23, 13, theme.muted);
 }
 
+// Draws the open document and the similar ones
 void App::drawDocument() {
     const Document& doc = engine.getDocument(openId);
     float mainW = MAIN_W - RIGHT_W - 14;
@@ -765,6 +805,7 @@ void App::drawDocument() {
         openTab(TAB_GRAPH);
 }
 
+// Draws the form to add a document
 void App::drawAddForm() {
     drawCard(sf::FloatRect(MAIN_X, PANEL_Y, MAIN_W, PANEL_H), theme.panel, theme.border);
     float x = MAIN_X + 28;
@@ -793,6 +834,7 @@ void App::drawAddForm() {
     }
 }
 
+// Draws the message at the bottom
 void App::drawStatus() {
     float y = HEIGHT - STATUS_H;
     drawRect(sf::FloatRect(viewCorner.x, y, WIDTH - 2 * viewCorner.x, STATUS_H - viewCorner.y), theme.statusBar, theme.statusBar);

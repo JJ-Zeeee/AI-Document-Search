@@ -2,10 +2,12 @@
 #include <fstream>
 #include "TextUtils.h"
 
+// Starts with no documents
 SearchEngine::SearchEngine() {
     documentCount = 0;
 }
 
+// Finds an empty place for a new document, -1 if full
 int SearchEngine::findFreeSlot() {
     for (int i = 0; i < MAX_DOCUMENTS; i++) {
         if (!documents[i].used)
@@ -14,10 +16,12 @@ int SearchEngine::findFreeSlot() {
     return -1;
 }
 
+// Checks if a document is there
 bool SearchEngine::exists(int docId) {
     return docId >= 0 && docId < MAX_DOCUMENTS && documents[docId].used;
 }
 
+// Saves a document in the array and indexes it
 void SearchEngine::storeDocument(int docId, const string& title, const string& topic, const string& content) {
     documents[docId].title = title;
     documents[docId].topic = topic.empty() ? "General" : topic;
@@ -27,6 +31,7 @@ void SearchEngine::storeDocument(int docId, const string& title, const string& t
     indexDocument(docId);
 }
 
+// Puts a document in the BST, hash table and graph
 void SearchEngine::indexDocument(int docId) {
     titleTree.insert(toLowerCase(documents[docId].title), docId);
 
@@ -51,12 +56,14 @@ void SearchEngine::indexDocument(int docId) {
         }
     }
 
+    // Connect documents that share enough words
     for (int i = 0; i < MAX_DOCUMENTS; i++) {
         if (shared[i] >= MIN_SHARED_WORDS)
             similarity.addEdge(docId, i, shared[i]);
     }
 }
 
+// Checks a new document, then adds and saves it
 bool SearchEngine::addDocument(string title, string topic, string content, string& message) {
     title = trim(title);
     topic = trim(topic);
@@ -85,6 +92,7 @@ bool SearchEngine::addDocument(string title, string topic, string content, strin
     return true;
 }
 
+// Deletes a document from all the structures and the file
 bool SearchEngine::deleteDocument(int docId, string& message) {
     if (!exists(docId)) {
         message = "Document not found.";
@@ -110,6 +118,7 @@ bool SearchEngine::deleteDocument(int docId, string& message) {
     return true;
 }
 
+// Cleans the search words and removes repeated ones
 int SearchEngine::getQueryWords(const string& query, string words[], int maxWords) {
     int count = 0;
     int pos = 0;
@@ -128,6 +137,7 @@ int SearchEngine::getQueryWords(const string& query, string words[], int maxWord
     return count;
 }
 
+// Checks if a word is in the title
 bool SearchEngine::isInTitle(const string& word, int docId) {
     string titleWord;
     int pos = 0;
@@ -160,12 +170,14 @@ void SearchEngine::fillHeap(const string& query, MaxHeap& heap) {
         }
     }
 
+    // Put every document that has a score in the heap
     for (int i = 0; i < MAX_DOCUMENTS; i++) {
         if (scores[i] > 0)
             heap.insert(i, scores[i]);
     }
 }
 
+// Takes the results out of the heap, best score first
 int SearchEngine::search(const string& query, SearchResult results[], int maxResults) {
     MaxHeap heap;
     fillHeap(query, heap);
@@ -181,6 +193,7 @@ int SearchEngine::search(const string& query, SearchResult results[], int maxRes
     return count;
 }
 
+// Shows how the score of a result was made
 int SearchEngine::explainScore(const string& query, int docId, WordMatch matches[], int maxMatches) {
     string words[MAX_QUERY_WORDS];
     int wordCount = getQueryWords(query, words, MAX_QUERY_WORDS);
@@ -200,6 +213,7 @@ int SearchEngine::explainScore(const string& query, int docId, WordMatch matches
     return count;
 }
 
+// Fast way: counts the words using the hash table
 int SearchEngine::countWithHashTable(const string& query) {
     string words[MAX_QUERY_WORDS];
     int wordCount = getQueryWords(query, words, MAX_QUERY_WORDS);
@@ -217,6 +231,7 @@ int SearchEngine::countWithHashTable(const string& query) {
     return total;
 }
 
+// Slow way: counts the words by reading every document
 int SearchEngine::countByReading(const string& query, int& wordsRead) {
     string words[MAX_QUERY_WORDS];
     int wordCount = getQueryWords(query, words, MAX_QUERY_WORDS);
@@ -241,12 +256,14 @@ int SearchEngine::countByReading(const string& query, int& wordsRead) {
     return total;
 }
 
+// Gives the search path of a title in the BST
 int SearchEngine::getTreePath(int docId, int path[], int maxResults) {
     if (!exists(docId))
         return 0;
     return titleTree.getPath(toLowerCase(documents[docId].title), path, maxResults);
 }
 
+// Finds similar documents using BFS, 2 levels deep
 int SearchEngine::recommend(int docId, SearchResult results[], int maxResults) {
     if (!exists(docId))
         return 0;
@@ -264,6 +281,7 @@ int SearchEngine::recommend(int docId, SearchResult results[], int maxResults) {
     return count;
 }
 
+// Gives titles from A to Z, or only the ones that match the typed letters
 int SearchEngine::getTitles(const string& prefix, int result[], int maxResults) {
     string cleanPrefix = toLowerCase(trim(prefix));
     if (cleanPrefix.empty())
@@ -271,6 +289,7 @@ int SearchEngine::getTitles(const string& prefix, int result[], int maxResults) 
     return titleTree.startsWith(cleanPrefix, result, maxResults);
 }
 
+// Empties all the structures
 void SearchEngine::clearAll() {
     wordIndex.clear();
     titleTree.clear();

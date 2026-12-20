@@ -17,6 +17,7 @@ using namespace std;
 static int passed = 0;
 static int failed = 0;
 
+// Prints PASS or FAIL for one test
 static void check(const string& name, bool condition) {
     if (condition) {
         passed++;
@@ -28,6 +29,7 @@ static void check(const string& name, bool condition) {
     }
 }
 
+// Checks if two arrays are the same
 static bool sameOrder(const int a[], const int b[], int n) {
     for (int i = 0; i < n; i++) {
         if (a[i] != b[i])
@@ -36,6 +38,7 @@ static bool sameOrder(const int a[], const int b[], int n) {
     return true;
 }
 
+// Tests the linked list
 static void testLinkedList() {
     cout << "\nLinked List" << endl;
     LinkedList list;
@@ -60,6 +63,7 @@ static void testLinkedList() {
     check("insertAtHead", list.getHead()->docId == 7 && list.getSize() == 2);
 }
 
+// Tests the queue
 static void testQueue() {
     cout << "\nQueue" << endl;
     Queue q;
@@ -73,6 +77,7 @@ static void testQueue() {
     check("works again after becoming empty", q.dequeue() == 30);
 }
 
+// Tests the hash table
 static void testHashTable() {
     cout << "\nHash Table" << endl;
     HashTable table;
@@ -112,6 +117,7 @@ static void testHashTable() {
     check("removing half of the words keeps the other half", correct);
 }
 
+// Tests the binary search tree
 static void testBST() {
     cout << "\nBinary Search Tree" << endl;
     BST tree;
@@ -153,6 +159,7 @@ static void testBST() {
     check("sorted input makes a skewed tree (height 9)", skewed.getHeight() == 9);
 }
 
+// Tests the max heap
 static void testMaxHeap() {
     cout << "\nMax Heap" << endl;
     MaxHeap heap;
@@ -181,6 +188,7 @@ static void testMaxHeap() {
     check("biggest of 100 items is at the root", heap.deleteRoot(item) && item.score == 99);
 }
 
+// Tests the graph and BFS
 static void testGraph() {
     cout << "\nGraph and BFS" << endl;
     Graph g;
@@ -206,6 +214,7 @@ static void testGraph() {
     check("isolated vertex has no results", g.BFS(50, 2, result, level, 10) == 0);
 }
 
+// Tests the cleaning of words
 static void testText() {
     cout << "\nText cleaning" << endl;
     string word;
@@ -217,6 +226,7 @@ static void testText() {
     check("empty text has no words", !nextWord("", pos, word));
 }
 
+// Tests the whole search engine
 static void testSearchEngine(const string& dataFile) {
     cout << "\nSearch Engine" << endl;
 
@@ -317,6 +327,7 @@ static void testSearchEngine(const string& dataFile) {
     remove(copyPath.c_str());
 }
 
+// Runs all the tests and returns how many failed
 int runTests(const string& dataFile) {
     passed = 0;
     failed = 0;

@@ -11,6 +11,7 @@ const int MIN_SHARED_WORDS = 4;     // shared keywords needed for a graph edge
 const int TITLE_BONUS = 5;          // extra score when the word is in the title
 const int MAX_QUERY_WORDS = 10;
 
+// One document
 class Document {
 public:
     string title;
@@ -21,6 +22,7 @@ public:
     Document() { used = false; }
 };
 
+// One result of a search or a recommendation
 class SearchResult {
 public:
     int docId;
@@ -28,6 +30,7 @@ public:
     int level;          // recommendation only: 1 = direct, 2 = friend of a friend
 };
 
+// A search word and how many times it was found
 class WordMatch {
 public:
     string word;
@@ -35,6 +38,7 @@ public:
     bool inTitle;
 };
 
+// Connects all the data structures. The window only uses this class.
 class SearchEngine {
 private:
     Document documents[MAX_DOCUMENTS];

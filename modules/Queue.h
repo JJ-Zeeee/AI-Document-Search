@@ -1,6 +1,7 @@
 #pragma once
 #include <cstddef>
 
+// One node of the queue
 class QueueNode {
 public:
     int data;
@@ -12,6 +13,7 @@ public:
     }
 };
 
+// Queue (first in, first out), used by BFS
 class Queue {
 private:
     QueueNode* front;

@@ -1,6 +1,7 @@
 #pragma once
 #include <cstddef>
 
+// One node of the list
 class ListNode {
 public:
     int docId;
@@ -14,6 +15,7 @@ public:
     }
 };
 
+// Linked list of documents, used by the hash table and the graph
 class LinkedList {
 private:
     ListNode* head;
