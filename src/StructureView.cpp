@@ -8,12 +8,11 @@ const float VIEW_W = MAIN_W - 48;
 const float VIEW_Y = PANEL_Y + 112;
 const float VIEW_H = PANEL_H - 126;
 
-const sf::Color PURPLE(106, 76, 226);
 const int STEP_TIME = 450;                      // milliseconds between two animation steps
 
 // Opens a tab and prepares its data
 void App::openTab(Tab newTab) {
-    screen = STRUCTURES;
+    showScreen(STRUCTURES);
     tab = newTab;
     stepCount = 0;
     step = 0;
@@ -95,22 +94,34 @@ bool App::nextStep() {
     return true;
 }
 
+// Goes from 0 to 1 while the newest step is drawn
+float App::stepProgress() {
+    float t = stepClock.getElapsedTime().asMilliseconds() / (STEP_TIME * 0.8f);
+    if (t >= 1 || step == 0)
+        return 1;
+    moving = true;
+    return 1 - (1 - t) * (1 - t);
+}
+
 // Draws the tab buttons and the open tab
 void App::drawStructures() {
-    drawCard(sf::FloatRect(MAIN_X, PANEL_Y, MAIN_W, PANEL_H), theme.panel, theme.border);
-
     string names[5] = { "Graph + BFS", "Search Tree", "Max Heap", "Hash Table", "Speed" };
     float w = VIEW_W / 5;
     for (int i = 0; i < 5; i++) {
         sf::FloatRect r(VIEW_X + i * w, PANEL_Y + 12, w - 8, 34);
         bool active = (tab == i);
-        drawCard(r, active ? PURPLE : (isHover(r) ? theme.hover : theme.card), active ? PURPLE : theme.border, 8);
-        drawCentered(names[i], r.left + r.width / 2, r.top + 6, 15, active ? WHITE : theme.text, true);
+        drawCentered(names[i], r.left + r.width / 2, r.top + 6, 16, active || hoverGlow(r) > 0.5f ? theme.text : theme.muted, true);
         if (isClicked(r)) {
             openTab((Tab)i);
             return;
         }
     }
+
+    drawRect(sf::FloatRect(VIEW_X, PANEL_Y + 46, VIEW_W - 8, 1), theme.border, theme.border);
+    approach(tabLine, (int)tab * w, 12);
+    drawGlow(VIEW_X + tabLine + w / 2 - 4, PANEL_Y + 46, w * 1.2f, 30, faded(theme.accent, 0.4f));
+    drawRect(sf::FloatRect(VIEW_X + tabLine, PANEL_Y + 45, w - 8, 2), theme.link, theme.link);
+    fade = appear(0);
 
     if (engine.getDocumentCount() == 0) {
         drawInfo("There are no documents yet", "Add a document first.", VIEW_W);
@@ -127,33 +138,16 @@ void App::drawStructures() {
 
 // Draws the heading of a tab
 void App::drawInfo(const string& title, const string& info, float width) {
-    drawText(fitText(title, 17, width, true), VIEW_X, PANEL_Y + 56, 17, theme.text, true);
+    drawText(fitText(title, 17, width, true), VIEW_X, PANEL_Y + 58, 17, theme.text, true);
     drawText(fitText(info, 14, width), VIEW_X, PANEL_Y + 82, 14, theme.muted);
 }
 
 // Draws the graph and the BFS
 void App::drawGraphTab() {
-    int sorted[MAX_DOCUMENTS];
     int ids[MAX_DOCUMENTS];
     string topics[MAX_DOCUMENTS];
     int topicCount = 0;
-    int total = engine.getTitles("", sorted, MAX_DOCUMENTS);
-    int count = 0;
-    for (int i = 0; i < total; i++) {
-        const string& topic = engine.getDocument(sorted[i]).topic;
-        bool known = false;
-        for (int t = 0; t < topicCount; t++) {
-            if (topics[t] == topic)
-                known = true;
-        }
-        if (known)
-            continue;
-        topics[topicCount++] = topic;
-        for (int k = i; k < total; k++) {
-            if (engine.getDocument(sorted[k]).topic == topic)
-                ids[count++] = sorted[k];
-        }
-    }
+    int total = groupByTopic(ids, topics, topicCount);
 
     sf::Vector2f place[MAX_DOCUMENTS];
     float centerX = VIEW_X + VIEW_W / 2;
@@ -182,6 +176,7 @@ void App::drawGraphTab() {
                 drawLine(place[ids[i]], place[n->docId], 1, theme.edge);
         }
     }
+    float grow = stepProgress();
     for (int i = 0; i < step; i++) {
         // BFS came from the first visited document that is a neighbour
         int from = selectedId;
@@ -198,7 +193,10 @@ void App::drawGraphTab() {
                 }
             }
         }
-        drawLine(place[from], place[visits[i].docId], visits[i].level == 1 ? 3.f : 2.f,
+        sf::Vector2f end = place[visits[i].docId];
+        if (i == step - 1)
+            end = place[from] + (end - place[from]) * grow;
+        drawLine(place[from], end, visits[i].level == 1 ? 2.5f : 1.5f,
                  visits[i].level == 1 ? theme.link : theme.muted);
     }
 
@@ -217,10 +215,17 @@ void App::drawGraphTab() {
         float rowH = 2 * radiusY / half;
         sf::FloatRect area(right ? x - 12 : labelX, y - rowH / 2, 205, rowH);
 
-        if (id == selectedId)
+        float size = number[id] == step ? grow : 1;         // the newest one is still growing
+        if (id == selectedId) {
+            drawGlow(x, y, 90, 90, faded(color, 0.9f));
             drawCircle(x, y, 12, color, theme.text);
+        }
+        else if (reached) {
+            drawGlow(x, y, 60 * size, 60 * size, faded(color, 0.7f));
+            drawCircle(x, y, 5 + 5 * size, color, theme.background);
+        }
         else
-            drawCircle(x, y, reached ? 10.f : 6.f, color, theme.panel);
+            drawCircle(x, y, 4, faded(color, 0.75f), theme.background);
         if (reached)
             drawCentered(to_string(number[id]), x, y - 8, 12, doc.topic == "Health" ? sf::Color(20, 20, 20) : WHITE, true);
 
@@ -239,7 +244,7 @@ void App::drawGraphTab() {
     float x = VIEW_X;
     for (int i = 0; i < topicCount && x < VIEW_X + VIEW_W - 110; i++) {
         string label = fitText(topics[i], 13, 100);
-        drawCircle(x + 5, PANEL_Y + PANEL_H - 15, 4, theme.topicColor(topics[i]), theme.panel);
+        drawCircle(x + 5, PANEL_Y + PANEL_H - 15, 4, theme.topicColor(topics[i]), theme.background);
         drawText(label, x + 16, PANEL_Y + PANEL_H - 24, 13, theme.muted);
         x += 34 + textWidth(label, 13);
     }
@@ -254,7 +259,7 @@ void App::drawGraphTab() {
              + " more.  Numbers 1 to 5 become \"You may also like\".", VIEW_W - 230);
     if (button(sf::FloatRect(VIEW_X + VIEW_W - 218, PANEL_Y + 60, 100, 34), "Play again", GREY))
         clickedId = selectedId;
-    if (button(sf::FloatRect(VIEW_X + VIEW_W - 108, PANEL_Y + 60, 108, 34), "Open article", BLUE)) {
+    if (button(sf::FloatRect(VIEW_X + VIEW_W - 108, PANEL_Y + 60, 108, 34), "Open article", theme.accent)) {
         openDocument(selectedId);
         return;
     }
@@ -289,11 +294,16 @@ void App::drawTreeTab() {
     for (int i = 0; i < step; i++)
         onPath[path[i]] = true;
 
+    float grow = stepProgress();
     for (int i = 0; i < count; i++) {
         if (nodes[i].parentId == -1)
             continue;
         bool used = onPath[nodes[i].docId];
-        drawLine(place[nodes[i].parentId], place[nodes[i].docId], used ? 4.f : 2.f, used ? theme.link : theme.edge);
+        sf::Vector2f from = place[nodes[i].parentId];
+        sf::Vector2f to = place[nodes[i].docId];
+        drawLine(from, to, 1.5f, theme.edge);
+        if (used)
+            drawLine(from, from + (to - from) * (nodes[i].docId == path[step - 1] ? grow : 1), 3, theme.link);
     }
 
     int hovered = -1;
@@ -317,13 +327,15 @@ void App::drawTreeTab() {
 
         if (w < 40 || h < 38) {
             float radius = 5;
-            drawCircle(place[id].x, place[id].y, radius, onPath[id] ? BLUE : theme.topicColor(doc.topic), theme.panel);
+            drawCircle(place[id].x, place[id].y, radius, onPath[id] ? theme.accent : theme.topicColor(doc.topic), theme.background);
             r = sf::FloatRect(place[id].x - 7, place[id].y - 7, 14, 14);
         }
         else {
-            sf::Color fill = onPath[id] ? BLUE : (isHover(r) ? theme.hover : theme.card);
-            drawCard(r, fill, onPath[id] ? BLUE : theme.border, 8);
-            sf::Color textColor = onPath[id] ? WHITE : theme.text;
+            sf::Color fill = onPath[id] ? theme.accent : (isHover(r) ? theme.hover : theme.card);
+            if (onPath[id])
+                drawGlow(r.left + w / 2, r.top + h / 2, w * 1.6f, h * 2.6f, faded(theme.accent, 0.35f));
+            drawCard(r, fill, onPath[id] ? theme.accent : theme.border, 8);
+            sf::Color textColor = onPath[id] ? theme.ink : theme.text;
 
             int cut = 0;
             float used = 0;
@@ -386,12 +398,14 @@ void App::drawHeapTab() {
     for (int i = 0; i < drawn; i++) {
         float radius = space[i] < 50 ? 14.f : 19.f;
         HeapItem item = heap.getItem(i);
-        drawCircle(place[i].x, place[i].y, radius, i == 0 ? GREEN : BLUE, theme.panel);
-        drawCentered(to_string(item.score), place[i].x, place[i].y - 10, 15, WHITE, true);
+        if (i == 0)
+            drawGlow(place[i].x, place[i].y, 120, 120, faded(theme.accent, 0.6f));
+        drawCircle(place[i].x, place[i].y, radius, i == 0 ? theme.accent : theme.card, i == 0 ? theme.accent : theme.border);
+        drawCentered(to_string(item.score), place[i].x, place[i].y - 10, 15, i == 0 ? theme.ink : theme.text, true);
         if (space[i] >= 60) {
             string title = fitText(engine.getDocument(item.docId).title, 12, space[i] - 8 < 180 ? space[i] - 8 : 180);
             float w = textWidth(title, 12) + 8;
-            drawRect(sf::FloatRect(place[i].x - w / 2, place[i].y + 21, w, 16), theme.panel, theme.panel);
+            drawRect(sf::FloatRect(place[i].x - w / 2, place[i].y + 21, w, 16), theme.background, theme.background);
             drawCentered(title, place[i].x, place[i].y + 20, 12, theme.muted);
         }
         if (isHover(sf::FloatRect(place[i].x - radius, place[i].y - radius, 2 * radius, 2 * radius)))
@@ -414,7 +428,7 @@ void App::drawHeapTab() {
 
     float listX = VIEW_X + TREE_W + 20;
     float listW = VIEW_W - TREE_W - 20;
-    drawCard(sf::FloatRect(listX, VIEW_Y, listW, VIEW_H), theme.card, theme.border);
+    drawCard(sf::FloatRect(listX, VIEW_Y, listW, VIEW_H), theme.panel, theme.border, 14);
     drawText("Taken out, best first", listX + 12, VIEW_Y + 10, 15, theme.text, true);
     if (takenCount == 0)
         drawText("Nothing yet", listX + 12, VIEW_Y + 38, 14, theme.muted);
@@ -425,14 +439,14 @@ void App::drawHeapTab() {
         float lineY = VIEW_Y + 38 + (i - start) * 24;
         string score = to_string(taken[i].score);
         drawText(fitText(line, 13, listW - 60), listX + 12, lineY, 13, theme.text);
-        drawText(score, listX + listW - 12 - textWidth(score, 13, true), lineY, 13, theme.good, true);
+        drawText(score, listX + listW - 12 - textWidth(score, 13, true), lineY, 13, theme.link, true);
     }
 
     string info = "Every parent is bigger than its children, so the best result is always at the top.";
     if (size > MAX_DRAWN)
         info = to_string(size) + " results. The first 31 are drawn. The best one is always at the top.";
     drawInfo("Heap for the search \"" + shownQuery + "\"", info, VIEW_W - 250);
-    if (button(sf::FloatRect(VIEW_X + VIEW_W - 236, PANEL_Y + 60, 130, 34), "Take out best", GREEN)) {
+    if (button(sf::FloatRect(VIEW_X + VIEW_W - 236, PANEL_Y + 60, 130, 34), "Take out best", theme.accent)) {
         HeapItem best;
         if (heap.deleteRoot(best)) {
             taken[takenCount++] = best;
@@ -460,10 +474,10 @@ void App::drawHashTab() {
             words++;
         float x = VIEW_X + (i % COLUMNS) * CELL;
         float y = VIEW_Y + (i / COLUMNS) * CELL;
-        squares.append(sf::Vertex(sf::Vector2f(x, y), theme.slots[words]));
-        squares.append(sf::Vertex(sf::Vector2f(x + CELL - 2, y), theme.slots[words]));
-        squares.append(sf::Vertex(sf::Vector2f(x + CELL - 2, y + CELL - 2), theme.slots[words]));
-        squares.append(sf::Vertex(sf::Vector2f(x, y + CELL - 2), theme.slots[words]));
+        squares.append(sf::Vertex(sf::Vector2f(x, y), faded(theme.slots[words])));
+        squares.append(sf::Vertex(sf::Vector2f(x + CELL - 2, y), faded(theme.slots[words])));
+        squares.append(sf::Vertex(sf::Vector2f(x + CELL - 2, y + CELL - 2), faded(theme.slots[words])));
+        squares.append(sf::Vertex(sf::Vector2f(x, y + CELL - 2), faded(theme.slots[words])));
 
         sf::FloatRect area(x, y, CELL, CELL);
         if (isHover(area))
@@ -472,9 +486,8 @@ void App::drawHashTab() {
             selectedSlot = i;
     }
     window.draw(squares);
-    const sf::Color ORANGE(244, 114, 48);
     drawCircle(VIEW_X + (selectedSlot % COLUMNS) * CELL + 4.5f, VIEW_Y + (selectedSlot / COLUMNS) * CELL + 4.5f, 8,
-               sf::Color::Transparent, ORANGE);
+               sf::Color::Transparent, theme.text);
 
     float y = VIEW_Y + 15 * CELL + 6;
     string meaning[4] = { "empty slot", "1 word", "2 words", "3 or more words" };
@@ -490,7 +503,7 @@ void App::drawHashTab() {
         string label = fitText(shownWords[i], 15, 110, true);
         float w = textWidth(label, 15, true) + 24;
         x -= w + 8;
-        if (button(sf::FloatRect(x + 8, PANEL_Y + 60, w, 34), label, PURPLE))
+        if (button(sf::FloatRect(x + 8, PANEL_Y + 60, w, 34), label, theme.accent))
             selectedSlot = engine.getSlot(shownWords[i]);
     }
 
@@ -518,8 +531,8 @@ void App::drawHashTab() {
         }
         if (row > 0)
             drawLine(sf::Vector2f(VIEW_X + 60, y - 12), sf::Vector2f(VIEW_X + 60, y), 2, theme.muted);
-        drawCard(sf::FloatRect(VIEW_X, y, 120, 32), searched ? PURPLE : theme.card, searched ? PURPLE : theme.border, 7);
-        drawCentered(fitText(w->word, 14, 108, true), VIEW_X + 60, y + 6, 14, searched ? WHITE : theme.text, true);
+        drawCard(sf::FloatRect(VIEW_X, y, 120, 32), searched ? theme.accent : theme.card, searched ? theme.accent : theme.border, 7);
+        drawCentered(fitText(w->word, 14, 108, true), VIEW_X + 60, y + 6, 14, searched ? theme.ink : theme.text, true);
 
         float nodeX = VIEW_X + 120;
         int shown = 0;
@@ -530,7 +543,7 @@ void App::drawHashTab() {
             string times = " x" + to_string(n->value);
             string title = fitText(engine.getDocument(n->docId).title, 12, 112 - textWidth(times, 12, true));
             drawText(title, nodeX + 7, y + 8, 12, theme.text);
-            drawText(times, nodeX + 119 - textWidth(times, 12, true), y + 8, 12, theme.good, true);
+            drawText(times, nodeX + 119 - textWidth(times, 12, true), y + 8, 12, theme.link, true);
             nodeX += 126;
             shown++;
         }
@@ -577,9 +590,9 @@ void App::drawSpeedTab() {
 
     float y = VIEW_Y + 14;
     if (hashTime > 0) {
-        int times = (int)(readTime / hashTime + 0.5f);
+        int times = (int)(readTime / hashTime * appear(0.1f) + 0.5f);
         string big = to_string(times) + " times faster";
-        drawText(big, VIEW_X, y, 38, theme.good, true);
+        drawText(big, VIEW_X, y, 38, theme.link, true);
         drawText("with the hash table", VIEW_X + textWidth(big, 38, true) + 14, y + 20, 18, theme.muted);
     }
 
@@ -589,12 +602,12 @@ void App::drawSpeedTab() {
         to_string(wordsRead) + " words read, one by one"
     };
     float values[2] = { hashTime, readTime };
-    sf::Color colors[2] = { theme.good, theme.muted };
+    sf::Color colors[2] = { theme.link, theme.muted };
     float longest = readTime > hashTime ? readTime : hashTime;
     y += 80;
     for (int i = 0; i < 2; i++) {
         drawText(names[i], VIEW_X, y, 17, theme.text, true);
-        float w = longest > 0 ? values[i] / longest * 580 : 0;
+        float w = longest > 0 ? values[i] / longest * 580 * appear(0.15f) : 0;
         if (w < 3)
             w = 3;
         drawCard(sf::FloatRect(VIEW_X, y + 30, w, 24), colors[i], colors[i], 4);
@@ -603,7 +616,7 @@ void App::drawSpeedTab() {
         y += 106;
     }
 
-    drawCard(sf::FloatRect(VIEW_X, y + 4, VIEW_W, 76), theme.card, theme.border);
+    drawCard(sf::FloatRect(VIEW_X, y + 4, VIEW_W, 76), theme.panel, theme.border, 14);
     drawText("Why?", VIEW_X + 16, y + 13, 15, theme.text, true);
     drawText("Reading is O(n): with twice as many documents it takes about twice as long.", VIEW_X + 70, y + 13, 15, theme.text);
     drawText("The hash table finds a word in O(1) on average, then it only follows that word's list.", VIEW_X + 70, y + 41, 15, theme.text);

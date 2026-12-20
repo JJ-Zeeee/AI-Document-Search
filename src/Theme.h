@@ -4,16 +4,15 @@
 using namespace std;
 
 const sf::Color WHITE(255, 255, 255);
-const sf::Color NAVY(24, 36, 61);
-const sf::Color BLUE(37, 99, 235);
-const sf::Color GREEN(22, 130, 84);
-const sf::Color RED(200, 50, 50);
+const sf::Color RED(255, 99, 99);
 const sf::Color GREY(100, 112, 133);
 
 // Colours of the window
 class Theme {
 public:
     bool dark;
+    sf::Color accent;
+    sf::Color ink;          // text on top of the accent colour
     sf::Color background;
     sf::Color panel;
     sf::Color card;
@@ -23,57 +22,50 @@ public:
     sf::Color text;
     sf::Color muted;
     sf::Color link;
-    sf::Color good;
-    sf::Color header;
-    sf::Color statusBar;
     sf::Color highlight;
     sf::Color edge;
     sf::Color slots[4];     // hash table slots with 0, 1, 2 and 3+ words
 
-    Theme() { setDark(false); }
+    Theme() { setDark(true); }
 
     // Switches between light and dark colours
     void setDark(bool on) {
         dark = on;
+        accent = sf::Color(200, 255, 77);
+        ink = sf::Color(14, 18, 8);
         if (!dark) {
-            background = sf::Color(241, 244, 249);
+            background = sf::Color(246, 247, 244);
             panel = WHITE;
-            card = sf::Color(248, 250, 253);
-            border = sf::Color(212, 219, 231);
-            hover = sf::Color(229, 238, 255);
+            card = sf::Color(237, 239, 234);
+            border = sf::Color(212, 216, 207);
+            hover = sf::Color(228, 232, 222);
             input = WHITE;
-            text = sf::Color(28, 35, 50);
-            muted = sf::Color(92, 103, 124);
-            link = BLUE;
-            good = GREEN;
-            header = NAVY;
-            statusBar = sf::Color(226, 232, 242);
-            highlight = sf::Color(255, 226, 120);
-            edge = sf::Color(214, 221, 233);
-            slots[0] = sf::Color(234, 238, 245);
-            slots[1] = sf::Color(132, 185, 243);
-            slots[2] = sf::Color(37, 125, 224);
-            slots[3] = sf::Color(14, 61, 126);
+            text = sf::Color(20, 23, 18);
+            muted = sf::Color(96, 102, 92);
+            link = sf::Color(66, 98, 0);
+            highlight = sf::Color(219, 250, 148);
+            edge = sf::Color(205, 210, 199);
+            slots[0] = sf::Color(228, 231, 224);
+            slots[1] = sf::Color(190, 220, 120);
+            slots[2] = sf::Color(124, 170, 34);
+            slots[3] = sf::Color(58, 88, 0);
         }
         else {
-            background = sf::Color(15, 21, 33);
-            panel = sf::Color(27, 36, 54);
-            card = sf::Color(34, 45, 66);
-            border = sf::Color(56, 70, 97);
-            hover = sf::Color(45, 60, 90);
-            input = sf::Color(34, 45, 66);
-            text = sf::Color(235, 240, 248);
-            muted = sf::Color(165, 177, 198);
-            link = sf::Color(130, 178, 255);
-            good = sf::Color(94, 210, 150);
-            header = sf::Color(10, 15, 25);
-            statusBar = sf::Color(22, 30, 46);
-            highlight = sf::Color(122, 92, 10);
-            edge = sf::Color(58, 72, 100);
-            slots[0] = sf::Color(42, 54, 78);
-            slots[1] = sf::Color(27, 100, 190);
-            slots[2] = sf::Color(81, 156, 237);
-            slots[3] = sf::Color(204, 227, 253);
+            background = sf::Color(8, 9, 12);
+            panel = sf::Color(14, 16, 20);
+            card = sf::Color(20, 23, 28);
+            border = sf::Color(42, 47, 55);
+            hover = sf::Color(26, 30, 36);
+            input = sf::Color(16, 18, 23);
+            text = sf::Color(240, 243, 238);
+            muted = sf::Color(142, 149, 158);
+            link = accent;
+            highlight = sf::Color(66, 86, 22);
+            edge = sf::Color(44, 50, 58);
+            slots[0] = sf::Color(24, 27, 33);
+            slots[1] = sf::Color(66, 86, 30);
+            slots[2] = sf::Color(126, 164, 50);
+            slots[3] = sf::Color(200, 255, 77);
         }
     }
 

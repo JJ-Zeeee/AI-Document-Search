@@ -17,7 +17,8 @@ CS-216 Data Structures, Air University, Fall 2026
 - "How it works" screen that draws the graph, tree, heap and hash table
 - Speed test that compares the hash table with reading every document
 - Reload button, for when the file was changed outside the program
-- Light mode, dark mode, and a window that can be resized or maximized
+- Home screen that shows the graph as moving stars. Click a star to open its document.
+- Dark mode, light mode, and a window that can be resized or maximized
 - 70 automatic tests
 
 ## Screenshots
@@ -34,9 +35,9 @@ CS-216 Data Structures, Air University, Fall 2026
 |---|---|
 | ![Hash table](docs/screenshots/hash_table.png) | ![Speed test](docs/screenshots/speed.png) |
 
-| Max heap | Dark mode |
+| Max heap | Light mode |
 |---|---|
-| ![Max heap](docs/screenshots/heap.png) | ![Dark mode](docs/screenshots/dark_mode.png) |
+| ![Max heap](docs/screenshots/heap.png) | ![Light mode](docs/screenshots/light_mode.png) |
 
 ## DSA Concepts Used
 
