@@ -1,5 +1,5 @@
 // AI-Powered Intelligent Search and Recommendation System
-// Data Structures Semester Project, BS AI 3rd Semester (Section A), Air University, Fall 2026
+// Data Structures Semester Project, BS AI (Fall 2025 Batch), 3rd Semester, Section A, Air University, Fall 2026
 //
 // DSA_project.exe          opens the window
 // DSA_project.exe --test   runs the test cases in the console
