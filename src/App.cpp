@@ -63,7 +63,7 @@ bool App::start(const string& path) {
 }
 
 void App::run() {
-    window.create(sf::VideoMode(WIDTH, HEIGHT), "AI-Powered Document Search and Recommendation System",
+    window.create(sf::VideoMode(WIDTH, HEIGHT), "AI-Powered Intelligent Search and Recommendation System",
                   sf::Style::Titlebar | sf::Style::Resize | sf::Style::Close,
                   sf::ContextSettings(0, 0, 4));        // 4 = smooth edges for circles and lines
     window.setFramerateLimit(60);

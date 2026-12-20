@@ -1,4 +1,4 @@
-// AI-Powered Document Search and Recommendation System
+// AI-Powered Intelligent Search and Recommendation System
 // CS-216 Data Structures, Air University, Fall 2026
 //
 // DSA_project.exe          opens the window

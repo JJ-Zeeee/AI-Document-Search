@@ -1,4 +1,4 @@
-# AI-Powered Document Search and Recommendation System
+# AI-Powered Intelligent Search and Recommendation System
 
 A small search engine for documents, written in C++ with an SFML window. You search by words, get the best matches first, and see similar documents beside the one you open. All data structures are written by hand, without STL containers.
 
