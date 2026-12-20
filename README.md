@@ -2,7 +2,7 @@
 
 Our project is a small search engine for documents. The user types some words and the program shows the documents that match best. When the user opens a document, similar documents are also shown beside it. We made it in C++ with an SFML window, and we wrote all the data structures ourselves without STL containers.
 
-CS-216 Data Structures, Air University, Fall 2026
+Data Structures Semester Project, BS AI 3rd Semester (Section A), Air University, Fall 2026
 
 ![Document with recommendations](docs/screenshots/document.png)
 
