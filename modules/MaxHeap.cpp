@@ -63,7 +63,7 @@ bool MaxHeap::deleteRoot(HeapItem& item) {
     item = arr[0];
     size--;
     if (size > 0) {
-        arr[0] = arr[size];     // the last element moves to the root
+        arr[0] = arr[size];
         heapifyDown(0);
     }
     return true;

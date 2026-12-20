@@ -10,8 +10,6 @@ HashTable::~HashTable() {
     clear();
 }
 
-// Division method (key % size). A word is first turned into a number,
-// one letter at a time, so that "top" and "pot" give different numbers.
 int HashTable::hashFunction(const string& word) {
     int hash = 0;
     for (int i = 0; i < (int)word.length(); i++) {
@@ -34,7 +32,7 @@ WordNode* HashTable::findWord(const string& word) {
 bool HashTable::insert(const string& word, int docId) {
     WordNode* node = findWord(word);
 
-    if (node == NULL) {                     // new word: add it at the start of the chain
+    if (node == NULL) {
         int index = hashFunction(word);
         node = new WordNode(word);
         node->next = table[index];
@@ -43,7 +41,7 @@ bool HashTable::insert(const string& word, int docId) {
     }
 
     ListNode* entry = node->documents.search(docId);
-    if (entry != NULL) {                    // word seen before in this document
+    if (entry != NULL) {
         entry->value++;
         return false;
     }
@@ -72,7 +70,7 @@ void HashTable::remove(const string& word, int docId) {
 
     current->documents.remove(docId);
 
-    if (current->documents.isEmpty()) {     // no document uses this word any more
+    if (current->documents.isEmpty()) {
         if (previous == NULL)
             table[index] = current->next;
         else
@@ -87,7 +85,7 @@ void HashTable::clear() {
         while (table[i] != NULL) {
             WordNode* temp = table[i];
             table[i] = table[i]->next;
-            delete temp;                    // also deletes its linked list
+            delete temp;
         }
     }
     wordCount = 0;

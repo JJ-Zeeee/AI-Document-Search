@@ -51,7 +51,7 @@ static bool isLetterOrDigit(char c) {
 
 bool nextRawWord(const string& text, int& pos, string& word) {
     int length = (int)text.length();
-    while (pos < length && !isLetterOrDigit(text[pos]))         // skip spaces and punctuation
+    while (pos < length && !isLetterOrDigit(text[pos]))
         pos++;
     if (pos == length)
         return false;

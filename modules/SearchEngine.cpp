@@ -27,11 +27,10 @@ void SearchEngine::storeDocument(int docId, const string& title, const string& t
     indexDocument(docId);
 }
 
-// Puts one document into the hash table, the BST and the graph
 void SearchEngine::indexDocument(int docId) {
     titleTree.insert(toLowerCase(documents[docId].title), docId);
 
-    int shared[MAX_DOCUMENTS];          // shared[i] = keywords in common with document i
+    int shared[MAX_DOCUMENTS];
     for (int i = 0; i < MAX_DOCUMENTS; i++)
         shared[i] = 0;
 
@@ -116,7 +115,7 @@ int SearchEngine::getQueryWords(const string& query, string words[], int maxWord
     int pos = 0;
     string word;
     while (count < maxWords && nextWord(query, pos, word)) {
-        bool repeated = false;              // so that "data data" is not counted twice
+        bool repeated = false;
         for (int i = 0; i < count; i++) {
             if (words[i] == word)
                 repeated = true;
@@ -145,7 +144,6 @@ void SearchEngine::fillHeap(const string& query, MaxHeap& heap) {
     for (int i = 0; i < MAX_DOCUMENTS; i++)
         scores[i] = 0;
 
-    // Step 1: the hash table finds the documents of every query word
     string words[MAX_QUERY_WORDS];
     int wordCount = getQueryWords(query, words, MAX_QUERY_WORDS);
     for (int i = 0; i < wordCount; i++) {
@@ -162,14 +160,12 @@ void SearchEngine::fillHeap(const string& query, MaxHeap& heap) {
         }
     }
 
-    // Step 2: every document with a score goes into the max heap
     for (int i = 0; i < MAX_DOCUMENTS; i++) {
         if (scores[i] > 0)
             heap.insert(i, scores[i]);
     }
 }
 
-// Step 3: the heap gives the documents back with the best score first
 int SearchEngine::search(const string& query, SearchResult results[], int maxResults) {
     MaxHeap heap;
     fillHeap(query, heap);
@@ -185,7 +181,6 @@ int SearchEngine::search(const string& query, SearchResult results[], int maxRes
     return count;
 }
 
-// Says which query words are in the document, to show how the score was made
 int SearchEngine::explainScore(const string& query, int docId, WordMatch matches[], int maxMatches) {
     string words[MAX_QUERY_WORDS];
     int wordCount = getQueryWords(query, words, MAX_QUERY_WORDS);
@@ -205,7 +200,6 @@ int SearchEngine::explainScore(const string& query, int docId, WordMatch matches
     return count;
 }
 
-// Fast way: go straight to the word and add up the numbers in its linked list
 int SearchEngine::countWithHashTable(const string& query) {
     string words[MAX_QUERY_WORDS];
     int wordCount = getQueryWords(query, words, MAX_QUERY_WORDS);
@@ -223,7 +217,6 @@ int SearchEngine::countWithHashTable(const string& query) {
     return total;
 }
 
-// Slow way (linear search): read every word of every document
 int SearchEngine::countByReading(const string& query, int& wordsRead) {
     string words[MAX_QUERY_WORDS];
     int wordCount = getQueryWords(query, words, MAX_QUERY_WORDS);
@@ -254,7 +247,6 @@ int SearchEngine::getTreePath(int docId, int path[], int maxResults) {
     return titleTree.getPath(toLowerCase(documents[docId].title), path, maxResults);
 }
 
-// BFS visits the most similar documents first, then the documents similar to those
 int SearchEngine::recommend(int docId, SearchResult results[], int maxResults) {
     if (!exists(docId))
         return 0;

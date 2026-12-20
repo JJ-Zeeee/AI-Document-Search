@@ -16,8 +16,6 @@ void LinkedList::insertAtHead(int docId, int value) {
     size++;
 }
 
-// Same idea as the priority queue made with a linked list:
-// walk forward until the correct position is found, then link the node.
 void LinkedList::insertSorted(int docId, int value) {
     ListNode* newNode = new ListNode(docId, value);
     size++;
@@ -55,10 +53,10 @@ bool LinkedList::remove(int docId) {
         current = current->next;
     }
     if (current == NULL)
-        return false;               // not in the list
+        return false;
 
     if (previous == NULL)
-        head = current->next;       // removing the first node
+        head = current->next;
     else
         previous->next = current->next;
 

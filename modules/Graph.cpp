@@ -36,7 +36,7 @@ int Graph::BFS(int start, int maxLevel, int result[], int level[], int maxResult
     while (!q.isEmpty()) {
         int current = q.dequeue();
 
-        if (current != start) {                 // the start itself is not a result
+        if (current != start) {
             if (count == maxResults)
                 break;
             result[count] = current;
@@ -44,7 +44,7 @@ int Graph::BFS(int start, int maxLevel, int result[], int level[], int maxResult
             count++;
         }
         if (distance[current] == maxLevel)
-            continue;                           // do not go further than maxLevel
+            continue;
 
         ListNode* neighbour = adjacency[current].getHead();
         while (neighbour != NULL) {
@@ -71,5 +71,5 @@ int Graph::getEdgeCount() {
     int total = 0;
     for (int i = 0; i < MAX_VERTICES; i++)
         total += adjacency[i].getSize();
-    return total / 2;                           // every edge is stored twice
+    return total / 2;
 }

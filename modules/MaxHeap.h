@@ -1,7 +1,6 @@
 #pragma once
 
 // MAX HEAP of search results, stored in an array
-// The result with the highest score is always at the root (index 0).
 // parent = (i - 1) / 2,  left child = 2i + 1,  right child = 2i + 2
 
 const int HEAP_CAPACITY = 100;
@@ -25,9 +24,9 @@ private:
 public:
     MaxHeap();
 
-    bool insert(int docId, int score);      // O(log n), false if the heap is full
-    bool deleteRoot(HeapItem& item);        // O(log n), false if the heap is empty
+    bool insert(int docId, int score);
+    bool deleteRoot(HeapItem& item);
     bool isEmpty() { return size == 0; }
     int getSize() { return size; }
-    HeapItem getItem(int index) { return arr[index]; }      // to draw the heap
+    HeapItem getItem(int index) { return arr[index]; }
 };

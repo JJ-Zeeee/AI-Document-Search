@@ -90,13 +90,10 @@ void App::run() {
     window.close();
 }
 
-// ---------- Events ----------
-
-// Returns true if there was any event
 bool App::handleEvents() {
     bool anyEvent = false;
     sf::Event event;
-    while (!clicked && window.pollEvent(event)) {       // one click per frame
+    while (!clicked && window.pollEvent(event)) {
         anyEvent = true;
         if (event.type == sf::Event::Closed)
             running = false;
@@ -107,7 +104,7 @@ bool App::handleEvents() {
         else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
             mouse = window.mapPixelToCoords(sf::Vector2i(event.mouseButton.x, event.mouseButton.y));
             clicked = true;
-            activeBox = NULL;       // a text box under the mouse will activate itself
+            activeBox = NULL;
         }
         else if (event.type == sf::Event::MouseWheelScrolled)
             scroll(event.mouseWheelScroll.delta > 0 ? -1 : 1);
@@ -131,7 +128,7 @@ void App::resize(float newWidth, float newHeight) {
     sf::Vector2f visible(newWidth / scale, newHeight / scale);
     viewCorner = sf::Vector2f((WIDTH - visible.x) / 2, (HEIGHT - visible.y) / 2);
     window.setView(sf::View(sf::FloatRect(viewCorner, visible)));
-    wrapDocument();         // letters have a slightly different width in another size
+    wrapDocument();
 }
 
 void App::typeCharacter(sf::Uint32 c) {
@@ -156,7 +153,7 @@ void App::typeCharacter(sf::Uint32 c) {
         else
             activeBox = &titleBox;
     }
-    else if (c >= 32 && c < 127) {                  // normal characters
+    else if (c >= 32 && c < 127) {
         if ((int)activeBox->text.length() < activeBox->maxLength)
             activeBox->text += (char)c;
     }
@@ -213,17 +210,14 @@ void App::scroll(int amount) {
         lineScroll = limitScroll(lineScroll + amount, lineCount, ROWS_LINES);
 }
 
-// ---------- Actions ----------
-
 void App::refreshTitles() {
     titleCount = engine.getTitles(filterBox.text, titles, MAX_DOCUMENTS);
     titleScroll = 0;
 }
 
-// A title was chosen in the left list
 void App::chooseTitle(int docId) {
     if (screen == STRUCTURES && (tab == TAB_GRAPH || tab == TAB_TREE))
-        selectDocument(docId);          // show it in the drawing
+        selectDocument(docId);
     else
         openDocument(docId);
 }
@@ -244,7 +238,6 @@ void App::openDocument(int docId) {
     else if (screen != DOCUMENT)
         previousScreen = HOME;
 
-    // Highlight the search words only if the document was found by a search
     markedCount = 0;
     if (previousScreen == RESULTS)
         markedCount = engine.getQueryWords(lastQuery, markedWords, MAX_QUERY_WORDS);
@@ -259,7 +252,6 @@ void App::openDocument(int docId) {
     status = "Opened \"" + engine.getDocument(docId).title + "\".";
 }
 
-// Cuts the open document into lines
 void App::wrapDocument() {
     if (!engine.exists(openId))
         return;
@@ -286,7 +278,6 @@ void App::saveNewDocument() {
     filterBox.text = "";
     refreshTitles();
 
-    // Show the new document straight away, with its recommendations
     string message = status;
     int found[1];
     if (engine.getTitles(title, found, 1) == 1)
@@ -304,7 +295,7 @@ void App::deleteOpenDocument() {
     openId = -1;
     confirmDelete = false;
     refreshTitles();
-    if (previousScreen == RESULTS) {        // the old results may contain the deleted document
+    if (previousScreen == RESULTS) {
         resultCount = engine.search(lastQuery, results, MAX_DOCUMENTS);
         resultScroll = 0;
     }
@@ -324,9 +315,6 @@ void App::reload() {
     }
 }
 
-// ---------- Text measuring ----------
-
-// Letters are measured in the size in which they are really drawn
 float App::letterWidth(char letter, int size, bool bold) {
     int realSize = (int)(size * scale + 0.5f);
     if (realSize < 1)
@@ -342,12 +330,10 @@ float App::textWidth(const string& text, int size, bool bold) {
     return width;
 }
 
-// Cuts the text and adds "..." if it is wider than the space.
-// It goes forward and stops when the space is full, so a long text is not slow.
 string App::fitText(const string& text, int size, float width, bool bold) {
     float dots = textWidth("...", size, bold);
     float used = 0;
-    int fits = 0;       // how many letters fit together with the dots
+    int fits = 0;
 
     for (int i = 0; i < (int)text.length(); i++) {
         used += letterWidth(text[i], size, bold);
@@ -356,10 +342,9 @@ string App::fitText(const string& text, int size, float width, bool bold) {
         if (used + dots <= width)
             fits = i + 1;
     }
-    return text;        // everything fits
+    return text;
 }
 
-// Splits a long text into lines. Returns the number of lines.
 int App::wrapText(const string& text, int size, float width, string result[], int maxLines) {
     int count = 0;
     string line;
@@ -368,7 +353,7 @@ int App::wrapText(const string& text, int size, float width, string result[], in
     int length = (int)text.length();
 
     while (i < length && count < maxLines) {
-        string word;                            // next word, including the space after it
+        string word;
         float wordWidth = 0;
         while (i < length && text[i] != ' ' && wordWidth < width - 20) {
             wordWidth += letterWidth(text[i], size);
@@ -392,8 +377,6 @@ int App::wrapText(const string& text, int size, float width, string result[], in
     return count;
 }
 
-// ---------- Drawing helpers ----------
-
 bool App::isHover(sf::FloatRect r) {
     return r.contains(mouse);
 }
@@ -401,7 +384,7 @@ bool App::isHover(sf::FloatRect r) {
 bool App::isClicked(sf::FloatRect r) {
     if (!clicked || !r.contains(mouse))
         return false;
-    clicked = false;        // one click does only one thing
+    clicked = false;
     return true;
 }
 
@@ -414,7 +397,6 @@ void App::drawRect(sf::FloatRect r, sf::Color fill, sf::Color border) {
     window.draw(shape);
 }
 
-// A rectangle with round corners: every corner is a quarter circle made of 6 points
 void App::drawCard(sf::FloatRect r, sf::Color fill, sf::Color border, float radius) {
     if (radius > r.height / 2)
         radius = r.height / 2;
@@ -448,7 +430,6 @@ void App::drawCircle(float x, float y, float radius, sf::Color fill, sf::Color b
     window.draw(circle);
 }
 
-// A line is a thin rectangle that is turned in the right direction
 void App::drawLine(sf::Vector2f a, sf::Vector2f b, float thickness, sf::Color color) {
     float dx = b.x - a.x;
     float dy = b.y - a.y;
@@ -478,7 +459,6 @@ void App::drawText(const string& text, float x, float y, int size, sf::Color col
     sf::Text t(text, bold ? boldFont : font, realSize);
     t.setScale((float)size / realSize, (float)size / realSize);
 
-    // Whole pixels keep the text sharp
     float pixelX = floor((x - viewCorner.x) * scale + 0.01f);
     float pixelY = floor((y - viewCorner.y) * scale + 0.01f);
     t.setPosition(viewCorner.x + pixelX / scale, viewCorner.y + pixelY / scale);
@@ -490,7 +470,6 @@ void App::drawCentered(const string& text, float centerX, float y, int size, sf:
     drawText(text, centerX - textWidth(text, size, bold) / 2, y, size, color, bold);
 }
 
-// Draws one line of a document with the search words highlighted
 void App::drawMarkedLine(const string& line, float x, float y, int size) {
     string word;
     int pos = 0;
@@ -509,7 +488,6 @@ void App::drawMarkedLine(const string& line, float x, float y, int size) {
     drawText(line, x, y, size, theme.text);
 }
 
-// Small box beside the mouse
 void App::drawTooltip(const string& text) {
     float w = textWidth(text, 14) + 20;
     float x = mouse.x + 14;
@@ -542,7 +520,6 @@ void App::textBox(sf::FloatRect r, TextBox& box, bool multiLine) {
 
     string cursor = active ? "|" : "";
     if (!multiLine) {
-        // Show the end of the text if it is too long for the box
         string visible = box.text;
         while (textWidth(visible, 16) > r.width - 30)
             visible.erase(0, 1);
@@ -557,8 +534,6 @@ void App::textBox(sf::FloatRect r, TextBox& box, bool multiLine) {
     for (int i = first; i < count; i++)
         drawText(wrapped[i], r.left + 12, r.top + 9 + (i - first) * 22, 16, theme.text);
 }
-
-// ---------- Drawing the window ----------
 
 void App::draw() {
     window.clear(theme.background);
@@ -579,7 +554,6 @@ void App::draw() {
 }
 
 void App::drawHeader() {
-    // Goes up to the edge of the window, also when the window is wider than the layout
     drawRect(sf::FloatRect(viewCorner.x, viewCorner.y, WIDTH - 2 * viewCorner.x, HEADER_H - viewCorner.y), theme.header, theme.header);
     drawText("DocSearch AI", 20, 13, 23, WHITE, true);
     drawText("Search and recommendation system", 20, 43, 13, sf::Color(170, 185, 215));
@@ -695,7 +669,6 @@ void App::drawResults() {
         drawCircle(topicX + 4, y + 20, 3, theme.topicColor(doc.topic), theme.topicColor(doc.topic));
         drawText(fitText(doc.topic, 13, 150), topicX + 14, y + 11, 13, theme.muted);
 
-        // Match bar: the best result is full, the others are compared with it
         float barX = x + MAIN_W - 40 - 134;
         string score = "Score " + to_string(results[i].score);
         drawText(score, barX + 120 - textWidth(score, 15, true), y + 8, 15, theme.good, true);
@@ -704,7 +677,6 @@ void App::drawResults() {
 
         drawText(fitText(doc.content, 14, MAIN_W - 246), x + 44, y + 36, 14, theme.muted);
 
-        // Why this result?
         WordMatch matches[MAX_QUERY_WORDS];
         int matchCount = engine.explainScore(lastQuery, results[i].docId, matches, MAX_QUERY_WORDS);
         string why = "Why?  ";
@@ -732,7 +704,6 @@ void App::drawDocument() {
     float mainW = MAIN_W - RIGHT_W - 14;
     float x = MAIN_X + 24;
 
-    // The document
     drawCard(sf::FloatRect(MAIN_X, PANEL_Y, mainW, PANEL_H), theme.panel, theme.border);
     drawText(fitText(doc.title, 23, mainW - 48, true), x, PANEL_Y + 16, 23, theme.text, true);
     drawCircle(x + 6, PANEL_Y + 60, 4, theme.topicColor(doc.topic), theme.topicColor(doc.topic));
@@ -750,7 +721,6 @@ void App::drawDocument() {
     if (lineCount > ROWS_LINES)
         drawText("Scroll to read more", MAIN_X + mainW - 140, PANEL_Y + PANEL_H - 40, 13, theme.muted);
 
-    // "You may also like"
     float rightX = MAIN_X + mainW + 14;
     drawCard(sf::FloatRect(rightX, PANEL_Y, RIGHT_W, PANEL_H), theme.panel, theme.border);
     drawText("You may also like", rightX + 16, PANEL_Y + 14, 18, theme.text, true);

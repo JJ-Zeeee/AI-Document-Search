@@ -3,9 +3,6 @@
 using namespace std;
 
 // BINARY SEARCH TREE of document titles
-// Smaller title -> left, bigger title -> right (alphabetical order).
-// Inorder traversal (Left, Root, Right) gives the titles from A to Z.
-// Titles are stored in lowercase so that "Deep" and "deep" are the same.
 
 class TreeNode {
 public:
@@ -22,13 +19,12 @@ public:
     }
 };
 
-// Where a node belongs in a drawing of the tree
 class TreePosition {
 public:
     int docId;
     int parentId;       // -1 for the root
-    int level;          // 0 for the root (how far down)
-    int column;         // place in A-Z order (how far right)
+    int level;
+    int column;
 };
 
 class BST {
@@ -51,17 +47,15 @@ public:
     BST();
     ~BST();
 
-    void insert(const string& title, int docId);    // average O(log n), worst O(n)
-    void remove(const string& title);               // average O(log n), worst O(n)
+    void insert(const string& title, int docId);
+    void remove(const string& title);
     int search(const string& title);                // docId, or -1 if not found
 
-    // These fill result[] with document ids in A-Z order and return how many
-    int getSorted(int result[], int maxResults);                            // O(n)
+    int getSorted(int result[], int maxResults);
     int startsWith(const string& prefix, int result[], int maxResults);
 
-    // To draw the tree
-    int getPositions(TreePosition result[], int maxResults);                // O(n), every node
-    int getPath(const string& title, int path[], int maxResults);           // nodes visited by a search
+    int getPositions(TreePosition result[], int maxResults);
+    int getPath(const string& title, int path[], int maxResults);
 
     int getHeight() { return height(root); }
     void clear();

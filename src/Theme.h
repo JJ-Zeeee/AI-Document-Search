@@ -3,8 +3,6 @@
 #include <string>
 using namespace std;
 
-// COLOURS of the window, for the light and the dark mode
-
 const sf::Color WHITE(255, 255, 255);
 const sf::Color NAVY(24, 36, 61);
 const sf::Color BLUE(37, 99, 235);
@@ -22,13 +20,13 @@ public:
     sf::Color hover;
     sf::Color input;
     sf::Color text;
-    sf::Color muted;        // less important text
-    sf::Color link;         // titles that can be clicked
-    sf::Color good;         // scores
+    sf::Color muted;
+    sf::Color link;
+    sf::Color good;
     sf::Color header;
     sf::Color statusBar;
-    sf::Color highlight;    // behind the search words in a document
-    sf::Color edge;         // thin lines in the drawings
+    sf::Color highlight;
+    sf::Color edge;
     sf::Color slots[4];     // hash table slots with 0, 1, 2 and 3+ words
 
     Theme() { setDark(false); }

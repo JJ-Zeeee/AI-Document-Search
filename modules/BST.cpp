@@ -17,7 +17,7 @@ TreeNode* BST::insert(TreeNode* node, const string& title, int docId) {
     else if (title > node->title)
         node->right = insert(node->right, title, docId);
 
-    return node;        // same title: nothing is added
+    return node;
 }
 
 void BST::insert(const string& title, int docId) {
@@ -47,13 +47,11 @@ TreeNode* BST::deleteNode(TreeNode* node, const string& title) {
     else if (title > node->title)
         node->right = deleteNode(node->right, title);
     else {
-        // No child, or only a right child
         if (node->left == NULL) {
             TreeNode* temp = node->right;
             delete node;
             return temp;
         }
-        // Only a left child
         if (node->right == NULL) {
             TreeNode* temp = node->left;
             delete node;
@@ -116,7 +114,6 @@ int BST::startsWith(const string& prefix, int result[], int maxResults) {
     return count;
 }
 
-// Inorder traversal again: the visiting order is the column of the node
 void BST::findPositions(TreeNode* node, int parentId, int level, TreePosition result[], int& count, int maxResults) {
     if (node == NULL)
         return;
@@ -137,7 +134,6 @@ int BST::getPositions(TreePosition result[], int maxResults) {
     return count;
 }
 
-// Same steps as search, but it writes down every node on the way
 int BST::getPath(const string& title, int path[], int maxResults) {
     int count = 0;
     TreeNode* current = root;
@@ -164,7 +160,6 @@ int BST::height(TreeNode* node) {
     return rightHeight + 1;
 }
 
-// Postorder: delete both children first, then the parent
 void BST::deleteTree(TreeNode* node) {
     if (node == NULL)
         return;

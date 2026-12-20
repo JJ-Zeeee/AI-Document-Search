@@ -2,9 +2,8 @@
 #include <cmath>
 
 // THE "HOW IT WORKS" SCREEN
-// It draws the real data structures of the program, with the real data inside them.
 
-const float VIEW_X = MAIN_X + 24;               // the area where the drawing goes
+const float VIEW_X = MAIN_X + 24;
 const float VIEW_W = MAIN_W - 48;
 const float VIEW_Y = PANEL_Y + 112;
 const float VIEW_H = PANEL_H - 126;
@@ -12,15 +11,12 @@ const float VIEW_H = PANEL_H - 126;
 const sf::Color PURPLE(106, 76, 226);
 const int STEP_TIME = 450;                      // milliseconds between two animation steps
 
-// ---------- Preparing the data ----------
-
 void App::openTab(Tab newTab) {
     screen = STRUCTURES;
     tab = newTab;
     stepCount = 0;
     step = 0;
 
-    // Use the last search. If there was none, use an example.
     shownQuery = lastQuery;
     shownWordCount = engine.getQueryWords(shownQuery, shownWords, MAX_QUERY_WORDS);
     if (shownWordCount == 0) {
@@ -51,7 +47,6 @@ void App::openTab(Tab newTab) {
     }
 }
 
-// Starts the BFS or the BST search again for this document
 void App::selectDocument(int docId) {
     selectedId = docId;
     step = 0;
@@ -96,8 +91,6 @@ bool App::nextStep() {
     return true;
 }
 
-// ---------- The screen ----------
-
 void App::drawStructures() {
     drawCard(sf::FloatRect(MAIN_X, PANEL_Y, MAIN_W, PANEL_H), theme.panel, theme.border);
 
@@ -127,16 +120,12 @@ void App::drawStructures() {
     }
 }
 
-// The two lines of text above every drawing
 void App::drawInfo(const string& title, const string& info, float width) {
     drawText(fitText(title, 17, width, true), VIEW_X, PANEL_Y + 56, 17, theme.text, true);
     drawText(fitText(info, 14, width), VIEW_X, PANEL_Y + 82, 14, theme.muted);
 }
 
-// ---------- Graph ----------
-
 void App::drawGraphTab() {
-    // 1. Put documents with the same topic beside each other
     int sorted[MAX_DOCUMENTS];
     int ids[MAX_DOCUMENTS];
     string topics[MAX_DOCUMENTS];
@@ -159,8 +148,7 @@ void App::drawGraphTab() {
         }
     }
 
-    // 2. Place them on an ellipse: first half on the right side, second half on the left side
-    sf::Vector2f place[MAX_DOCUMENTS];      // index = docId
+    sf::Vector2f place[MAX_DOCUMENTS];
     float centerX = VIEW_X + VIEW_W / 2;
     float radiusX = 205;
     float radiusY = (VIEW_H - 26) / 2;
@@ -170,19 +158,17 @@ void App::drawGraphTab() {
         bool right = i < half;
         int row = right ? i : total - 1 - i;
         int rows = right ? half : total - half;
-        float t = -1 + 2 * (row + 0.5f) / rows;             // -1 = top, 1 = bottom
+        float t = -1 + 2 * (row + 0.5f) / rows;
         float x = radiusX * sqrt(1 - t * t);
         place[ids[i]] = sf::Vector2f(right ? centerX + x : centerX - x, centerY + radiusY * t);
     }
 
-    // 3. Which documents has BFS reached so far?
-    int number[MAX_DOCUMENTS];              // 0 = not reached, 1 = reached first, ...
+    int number[MAX_DOCUMENTS];
     for (int i = 0; i < MAX_DOCUMENTS; i++)
         number[i] = 0;
     for (int i = 0; i < step; i++)
         number[visits[i].docId] = i + 1;
 
-    // 4. All edges as thin lines, then the edges that BFS used
     for (int i = 0; i < total; i++) {
         for (ListNode* n = engine.getNeighbours(ids[i]); n != NULL; n = n->next) {
             if (ids[i] < n->docId)          // every edge is stored twice, draw it once
@@ -209,7 +195,6 @@ void App::drawGraphTab() {
                  visits[i].level == 1 ? theme.link : theme.muted);
     }
 
-    // 5. The documents
     int hovered = -1;
     int clickedId = -1;
     for (int i = 0; i < total; i++) {
@@ -244,7 +229,6 @@ void App::drawGraphTab() {
             clickedId = id;
     }
 
-    // 6. Meaning of the colours
     float x = VIEW_X;
     for (int i = 0; i < topicCount && x < VIEW_X + VIEW_W - 110; i++) {
         string label = fitText(topics[i], 13, 100);
@@ -278,14 +262,11 @@ void App::drawGraphTab() {
         selectDocument(clickedId);
 }
 
-// ---------- Binary search tree ----------
-
 void App::drawTreeTab() {
     TreePosition nodes[MAX_DOCUMENTS];
     int count = engine.getTreePositions(nodes, MAX_DOCUMENTS);
 
-    // A-Z order gives x, the level gives y
-    sf::Vector2f place[MAX_DOCUMENTS];      // index = docId
+    sf::Vector2f place[MAX_DOCUMENTS];
     float gapX = VIEW_W / count;
     float gapY = 74;
     int height = engine.getTreeHeight();
@@ -313,7 +294,6 @@ void App::drawTreeTab() {
         int id = nodes[i].docId;
         const Document& doc = engine.getDocument(id);
 
-        // The box may be as wide as the free space to the next node on the same level
         float w = 124;
         for (int k = 0; k < count; k++) {
             float distance = abs(place[nodes[k].docId].x - place[id].x);
@@ -327,7 +307,7 @@ void App::drawTreeTab() {
         if (r.left + w > MAIN_X + MAIN_W - 4)
             r.left = MAIN_X + MAIN_W - 4 - w;
 
-        if (w < 40 || h < 38) {             // too many nodes for text
+        if (w < 40 || h < 38) {
             float radius = 5;
             drawCircle(place[id].x, place[id].y, radius, onPath[id] ? BLUE : theme.topicColor(doc.topic), theme.panel);
             r = sf::FloatRect(place[id].x - 7, place[id].y - 7, 14, 14);
@@ -337,7 +317,6 @@ void App::drawTreeTab() {
             drawCard(r, fill, onPath[id] ? BLUE : theme.border, 8);
             sf::Color textColor = onPath[id] ? WHITE : theme.text;
 
-            // Long titles get two lines: break at the last space that still fits
             int cut = 0;
             float used = 0;
             for (int c = 0; c < (int)doc.title.length() && used <= w - 8; c++) {
@@ -370,19 +349,16 @@ void App::drawTreeTab() {
         selectDocument(clickedId);
 }
 
-// ---------- Max heap ----------
-
 void App::drawHeapTab() {
-    const int MAX_DRAWN = 31;               // 5 full levels
+    const int MAX_DRAWN = 31;
     const float TREE_W = 560;
     int size = heap.getSize();
     int drawn = size < MAX_DRAWN ? size : MAX_DRAWN;
 
-    // Level 0 has 1 place, level 1 has 2, level 2 has 4, ...
     sf::Vector2f place[MAX_DRAWN];
     float space[MAX_DRAWN];
     int placesInLevel = 1;
-    int first = 0;                          // index of the first item of this level
+    int first = 0;
     float y = VIEW_Y + 22;
     while (first < drawn) {
         for (int k = 0; k < placesInLevel && first + k < drawn; k++) {
@@ -406,7 +382,7 @@ void App::drawHeapTab() {
         if (space[i] >= 60) {
             string title = fitText(engine.getDocument(item.docId).title, 12, space[i] - 8 < 180 ? space[i] - 8 : 180);
             float w = textWidth(title, 12) + 8;
-            drawRect(sf::FloatRect(place[i].x - w / 2, place[i].y + 21, w, 16), theme.panel, theme.panel);  // hides the line
+            drawRect(sf::FloatRect(place[i].x - w / 2, place[i].y + 21, w, 16), theme.panel, theme.panel);
             drawCentered(title, place[i].x, place[i].y + 20, 12, theme.muted);
         }
         if (isHover(sf::FloatRect(place[i].x - radius, place[i].y - radius, 2 * radius, 2 * radius)))
@@ -416,7 +392,6 @@ void App::drawHeapTab() {
         drawText(takenCount == 0 ? "Nothing was found for this search, so the heap is empty." : "The heap is empty. Every result has been taken out.",
                  VIEW_X, VIEW_Y + 20, 15, theme.muted);
 
-    // The same heap as it is really stored: an array
     const int CELLS = 14;
     float arrayY = PANEL_Y + PANEL_H - 56;
     drawText("Stored in an array" + string(size > CELLS ? " (first 14)" : "") + ":", VIEW_X, arrayY - 22, 13, theme.muted);
@@ -428,7 +403,6 @@ void App::drawHeapTab() {
         drawCentered(to_string(i), cell.left + 19, arrayY + 27, 11, theme.muted);
     }
 
-    // Items in the order they came out
     float listX = VIEW_X + TREE_W + 20;
     float listW = VIEW_W - TREE_W - 20;
     drawCard(sf::FloatRect(listX, VIEW_Y, listW, VIEW_H), theme.card, theme.border);
@@ -436,7 +410,7 @@ void App::drawHeapTab() {
     if (takenCount == 0)
         drawText("Nothing yet", listX + 12, VIEW_Y + 38, 14, theme.muted);
     const int ROWS = 15;
-    int start = takenCount > ROWS ? takenCount - ROWS : 0;      // the newest ones
+    int start = takenCount > ROWS ? takenCount - ROWS : 0;
     for (int i = start; i < takenCount; i++) {
         string line = to_string(i + 1) + ".  " + engine.getDocument(taken[i].docId).title;
         float lineY = VIEW_Y + 38 + (i - start) * 24;
@@ -465,10 +439,7 @@ void App::drawHeapTab() {
         drawTooltip(engine.getDocument(hovered).title);
 }
 
-// ---------- Hash table ----------
-
 void App::drawHashTab() {
-    // 1. A map of all slots: one small square for every slot
     const int COLUMNS = 72;
     const float CELL = 11;
     sf::VertexArray squares(sf::Quads);
@@ -504,7 +475,6 @@ void App::drawHashTab() {
         x += 40 + textWidth(meaning[i], 13);
     }
 
-    // 2. Buttons for the words of the search
     x = VIEW_X + VIEW_W;
     for (int i = shownWordCount < 4 ? shownWordCount - 1 : 3; i >= 0; i--) {
         string label = fitText(shownWords[i], 15, 110, true);
@@ -514,7 +484,6 @@ void App::drawHashTab() {
             selectedSlot = engine.getSlot(shownWords[i]);
     }
 
-    // 3. What is inside the chosen slot
     int words = 0;
     for (WordNode* w = engine.getChain(selectedSlot); w != NULL; w = w->next)
         words++;
@@ -537,12 +506,11 @@ void App::drawHashTab() {
             if (shownWords[i] == w->word)
                 searched = true;
         }
-        if (row > 0)                        // the chain goes down
+        if (row > 0)
             drawLine(sf::Vector2f(VIEW_X + 60, y - 12), sf::Vector2f(VIEW_X + 60, y), 2, theme.muted);
         drawCard(sf::FloatRect(VIEW_X, y, 120, 32), searched ? PURPLE : theme.card, searched ? PURPLE : theme.border, 7);
         drawCentered(fitText(w->word, 14, 108, true), VIEW_X + 60, y + 6, 14, searched ? WHITE : theme.text, true);
 
-        // Linked list of the documents that contain the word
         float nodeX = VIEW_X + 120;
         int shown = 0;
         for (ListNode* n = w->documents.getHead(); n != NULL && shown < 4; n = n->next) {
@@ -563,7 +531,7 @@ void App::drawHashTab() {
         row++;
     }
 
-    string hashed = shownWords[0];          // the search word of the chosen slot
+    string hashed = shownWords[0];
     for (int i = 0; i < shownWordCount; i++) {
         if (engine.getSlot(shownWords[i]) == selectedSlot)
             hashed = shownWords[i];
@@ -583,9 +551,6 @@ void App::drawHashTab() {
     }
 }
 
-// ---------- Speed ----------
-
-// 3.456 -> "3.5 microseconds"
 static string showTime(float microseconds) {
     int tenths = (int)(microseconds * 10 + 0.5f);
     return to_string(tenths / 10) + "." + to_string(tenths % 10) + " microseconds";
@@ -606,7 +571,6 @@ void App::drawSpeedTab() {
         drawText("with the hash table", VIEW_X + textWidth(big, 38, true) + 14, y + 20, 18, theme.muted);
     }
 
-    // Two bars with the same scale
     string names[2] = { "Hash table", "Reading every document (linear search)" };
     string notes[2] = {
         to_string(shownWordCount) + (shownWordCount == 1 ? " word looked up, then only its linked list" : " words looked up, then only their linked lists"),
@@ -620,7 +584,7 @@ void App::drawSpeedTab() {
         drawText(names[i], VIEW_X, y, 17, theme.text, true);
         float w = longest > 0 ? values[i] / longest * 580 : 0;
         if (w < 3)
-            w = 3;                          // still visible
+            w = 3;
         drawCard(sf::FloatRect(VIEW_X, y + 30, w, 24), colors[i], colors[i], 4);
         drawText(showTime(values[i]), VIEW_X + w + 12, y + 31, 15, theme.text, true);
         drawText(notes[i], VIEW_X, y + 60, 14, theme.muted);
