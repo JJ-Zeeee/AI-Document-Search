@@ -1,6 +1,6 @@
 # AI-Powered Intelligent Search and Recommendation System
 
-A small search engine for documents, written in C++ with an SFML window. You search by words, get the best matches first, and see similar documents beside the one you open. All data structures are written by hand, without STL containers.
+Our project is a small search engine for documents. The user types some words and the program shows the documents that match best. When the user opens a document, similar documents are also shown beside it. We made it in C++ with an SFML window, and we wrote all the data structures ourselves without STL containers.
 
 CS-216 Data Structures, Air University, Fall 2026
 
@@ -8,21 +8,17 @@ CS-216 Data Structures, Air University, Fall 2026
 
 ## Features
 
-- Search inside the full text of all documents, best match first
-- "Why this result?": every result shows how its score was made, and the search words are highlighted in the document
-- "You may also like": up to 5 similar documents
-- "How it works" screen that draws the real data structures:
-  - the graph, with BFS moving step by step
-  - the binary search tree, with the path of a search
-  - the max heap, where the best result can be taken out one by one
-  - the hash table, with all 1009 slots, collisions and linked lists
-- Speed test: the hash table against reading every document
-- Light and dark mode, and a window that can be resized or maximized
-- A-Z list of titles, with suggestions while typing
-- Add and delete documents inside the app, saved to a file
-- Reload button for documents edited outside the app
-- Home screen with live numbers from the data structures
-- 70 automatic test checks
+- Search inside the full text of all documents, with the best match first
+- "You may also like" shows up to 5 similar documents
+- All titles from A to Z, with suggestions while typing
+- Add and delete documents in the window. The changes are saved in a file.
+- "Why?" line that shows how the score of each result was made
+- Search words are highlighted inside the document
+- "How it works" screen that draws the graph, tree, heap and hash table
+- Speed test that compares the hash table with reading every document
+- Reload button, for when the file was changed outside the program
+- Light mode, dark mode, and a window that can be resized or maximized
+- 70 automatic tests
 
 ## Screenshots
 
@@ -44,34 +40,36 @@ CS-216 Data Structures, Air University, Fall 2026
 
 ## DSA Concepts Used
 
-| Structure | Type | Used for |
-|---|---|---|
-| Linked list | Linear | Holds the documents that contain a word, and the neighbours in the graph |
-| Hash table with chaining | Non-linear | Finds a word in O(1) on average |
-| Binary search tree | Non-linear | Keeps titles in A-Z order and finds titles by their first letters |
-| Max heap | Non-linear | Gives the results with the highest score first |
-| Weighted graph with BFS | Non-linear | Connects similar documents for recommendations |
+| Structure | Type | What it does | Why we chose it |
+|---|---|---|---|
+| Linked list | Linear | Stores the documents that have a word | It can grow when needed |
+| Hash table (with chaining) | Non-linear | Finds a word and its list of documents | It finds a word in O(1) on average |
+| Binary search tree | Non-linear | Shows titles from A to Z and gives suggestions | Inorder traversal gives sorted titles |
+| Max heap | Non-linear | Puts the search results in order | The highest score is always at the root |
+| Weighted graph | Non-linear | Connects similar documents | BFS uses it to find similar documents |
 
-A small linked queue is also used as a helper for BFS.
+We also used a small queue to help BFS.
 
 ## How It Works
 
-1. Every word of every document goes into the hash table, with a linked list of the documents that contain it.
-2. A search looks up each word and adds up the scores.
-3. The max heap gives the results back with the best score first.
-4. Documents that share at least 4 keywords are connected in the graph, and BFS uses these connections to recommend similar documents.
+1. When the program starts, it reads all the documents from the file.
+2. The words go into the hash table and the titles go into the BST.
+3. If two documents share 4 or more words, they are connected in the graph.
+4. When the user searches, the hash table finds the documents for each word and the program gives them a score.
+5. The max heap gives the result with the best score first.
+6. When the user opens a document, BFS finds similar documents in the graph.
 
 ## Installation / How to Run
 
-Needs Windows and Visual Studio with "Desktop development with C++". SFML 2.5.1 is already included in `external/SFML`.
+You need Windows and Visual Studio with "Desktop development with C++". SFML 2.5.1 is already in the `external/SFML` folder, so you do not have to install it.
 
 1. Open `DSA_project.slnx` in Visual Studio.
 2. Select **Debug** and **x64** at the top.
 3. Press **Ctrl + F5**.
 
-The project uses the Visual Studio 2026 toolset (v145). In an older version, right-click the project and choose *Retarget Projects* first.
+We used Visual Studio 2026. If you have an older version, right-click the project and choose *Retarget Projects* first.
 
-To run the test cases, open a terminal in the project folder after building:
+To run the tests, build the project first. Then open a terminal in the project folder and type:
 
 ```
 x64\Debug\DSA_project.exe --test
@@ -79,7 +77,7 @@ x64\Debug\DSA_project.exe --test
 
 ## Input Format
 
-Documents are stored in `data/documents.txt`:
+All documents are stored in the file `data/documents.txt`. Each document is written like this:
 
 ```
 TITLE: Black Holes
@@ -88,11 +86,11 @@ CONTENT: A black hole is a region of space where gravity is so strong ...
 END
 ```
 
-A search is just words, for example `neural network`.
+To search, the user just types some words, for example `neural network`.
 
 ## Output Format
 
-Results for `neural network`:
+These are the results for `neural network`:
 
 ```
 1. Neural Networks Explained      Score 18
@@ -102,11 +100,11 @@ Results for `neural network`:
 5. Graph Algorithms               Score 1
 ```
 
-Score = how many times the words appear in the document, plus 5 for each word that is in the title.
+Score = how many times the words appear + 5 for each word that is in the title.
 
 ## Code Highlights
 
-The hash function turns a word into a position in the table:
+This hash function turns a word into a slot number in the hash table:
 
 ```cpp
 int HashTable::hashFunction(const string& word) {
@@ -118,7 +116,7 @@ int HashTable::hashFunction(const string& word) {
 }
 ```
 
-The max heap gives the results back with the best score first:
+This loop takes the results out of the max heap, with the best score first:
 
 ```cpp
 while (count < maxResults && heap.deleteRoot(best)) {
@@ -141,10 +139,10 @@ while (count < maxResults && heap.deleteRoot(best)) {
 
 ## Future Improvements
 
-- AVL tree instead of the BST, so it can never become skewed
-- Better scoring that gives rare words more weight (TF-IDF)
-- Understanding words with the same meaning, such as "car" and "automobile"
-- Editing documents inside the app
+- Use an AVL tree if there are thousands of documents, so the tree always stays balanced
+- Give more weight to rare words, so the scoring becomes better (TF-IDF)
+- Find words that have the same meaning, such as "car" and "automobile"
+- Edit documents inside the program
 
 ## Group Members
 
